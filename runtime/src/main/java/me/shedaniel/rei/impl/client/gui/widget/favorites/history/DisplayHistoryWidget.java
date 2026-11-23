@@ -23,10 +23,7 @@
 
 package me.shedaniel.rei.impl.client.gui.widget.favorites.history;
 
-import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.*;
 import me.shedaniel.clothconfig2.ClothConfigInitializer;
-import me.shedaniel.clothconfig2.api.ScissorsHandler;
 import me.shedaniel.clothconfig2.api.animator.NumberAnimator;
 import me.shedaniel.clothconfig2.api.animator.ValueAnimator;
 import me.shedaniel.clothconfig2.api.scroll.ScrollingContainer;
@@ -44,13 +41,13 @@ import me.shedaniel.rei.api.client.gui.widgets.Widgets;
 import me.shedaniel.rei.api.common.display.Display;
 import me.shedaniel.rei.impl.client.gui.widget.DisplayCompositeWidget;
 import me.shedaniel.rei.impl.client.gui.widget.favorites.FavoritesListWidget;
-import net.minecraft.client.gui.GuiGraphics;
+import me.shedaniel.rei.api.client.gui.compat.GuiGraphics;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.renderer.GameRenderer;
+import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.util.Mth;
 import org.jetbrains.annotations.Nullable;
-import org.joml.Matrix4f;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -70,7 +67,7 @@ public class DisplayHistoryWidget extends WidgetWithBounds implements DraggableC
         this.parent = parent;
         this.height = ValueAnimator.ofDouble().withConvention(() -> {
             boolean draggingDisplay = DraggingContext.getInstance().isDraggingComponent()
-                                      && DraggingContext.getInstance().getDragged().get() instanceof Display;
+                    && DraggingContext.getInstance().getDragged().get() instanceof Display;
             if (draggingDisplay) {
                 return Math.min(parent.excludedBounds.height, 80D);
             }
@@ -99,17 +96,18 @@ public class DisplayHistoryWidget extends WidgetWithBounds implements DraggableC
             xOffset -= getBounds().getWidth();
             DisplayEntry entry = entries.get(i);
             entry.setScrolled(xOffset);
-            if (entry.isStable()) {
-                ScissorsHandler.INSTANCE.scissor(getBounds());
+            boolean shouldScissor = entry.isStable();
+            if (shouldScissor) {
+                graphics.enableScissor(getBounds().x, getBounds().y, getBounds().getMaxX(), getBounds().getMaxY());
             }
             entry.render(graphics, mouseX, mouseY, delta);
-            if (entry.isStable()) {
-                ScissorsHandler.INSTANCE.removeLastScissor();
+            if (shouldScissor) {
+                graphics.disableScissor();
             }
         }
         
         boolean draggingDisplay = DraggingContext.getInstance().isDraggingComponent()
-                                  && DraggingContext.getInstance().getDragged().get() instanceof Display;
+                && DraggingContext.getInstance().getDragged().get() instanceof Display;
         double onBoardingHeight = this.height.value();
         
         if (entries.isEmpty() && draggingDisplay && Math.round(onBoardingHeight) > 0) {
@@ -130,59 +128,29 @@ public class DisplayHistoryWidget extends WidgetWithBounds implements DraggableC
     }
     
     private void drawHorizontalDashedLine(GuiGraphics graphics, int x1, int x2, int y, int color, boolean reverse) {
-        float offset = (System.currentTimeMillis() % 700) / 100.0F;
-        if (ConfigObject.getInstance().isReducedMotion()) offset = 0;
-        if (!reverse) offset = 7 - offset;
+        float[] offset = {(System.currentTimeMillis() % 700) / 100.0F};
+        if (ConfigObject.getInstance().isReducedMotion()) offset[0] = 0;
+        if (!reverse) offset[0] = 7 - offset[0];
         
-        RenderSystem.enableBlend();
-        RenderSystem.defaultBlendFunc();
-        RenderSystem.setShader(GameRenderer::getPositionColorShader);
-        Tesselator tesselator = Tesselator.getInstance();
-        BufferBuilder builder = tesselator.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
-        
-        float a = (float) (color >> 24 & 255) / 255.0F;
-        float r = (float) (color >> 16 & 255) / 255.0F;
-        float g = (float) (color >> 8 & 255) / 255.0F;
-        float b = (float) (color & 255) / 255.0F;
-        Matrix4f pose = graphics.pose().last().pose();
-        
-        for (float x = x1 - offset; x < x2; x += 7) {
-            builder.addVertex(pose, Mth.clamp(x + 4, x1, x2), y, 0).setColor(r, g, b, a);
-            builder.addVertex(pose, Mth.clamp(x, x1, x2), y, 0).setColor(r, g, b, a);
-            builder.addVertex(pose, Mth.clamp(x, x1, x2), y + 1, 0).setColor(r, g, b, a);
-            builder.addVertex(pose, Mth.clamp(x + 4, x1, x2), y + 1, 0).setColor(r, g, b, a);
+        for (float x = x1 - offset[0]; x < x2; x += 7) {
+            graphics.pose().pushMatrix();
+            graphics.pose().translate(Mth.clamp(x, x1, x2), 0);
+            graphics.fillGradient(0, y, 4, y + 1, color, color);
+            graphics.pose().popMatrix();
         }
-        
-        BufferUploader.drawWithShader(builder.buildOrThrow());
-        RenderSystem.disableBlend();
     }
     
     private void drawVerticalDashedLine(GuiGraphics graphics, int x, int y1, int y2, int color, boolean reverse) {
-        float offset = (System.currentTimeMillis() % 700) / 100.0F;
-        if (ConfigObject.getInstance().isReducedMotion()) offset = 0;
-        if (!reverse) offset = 7 - offset;
+        float[] offset = {(System.currentTimeMillis() % 700) / 100.0F};
+        if (ConfigObject.getInstance().isReducedMotion()) offset[0] = 0;
+        if (!reverse) offset[0] = 7 - offset[0];
         
-        RenderSystem.enableBlend();
-        RenderSystem.defaultBlendFunc();
-        RenderSystem.setShader(GameRenderer::getPositionColorShader);
-        Tesselator tesselator = Tesselator.getInstance();
-        BufferBuilder builder = tesselator.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
-        
-        float a = (float) (color >> 24 & 255) / 255.0F;
-        float r = (float) (color >> 16 & 255) / 255.0F;
-        float g = (float) (color >> 8 & 255) / 255.0F;
-        float b = (float) (color & 255) / 255.0F;
-        Matrix4f pose = graphics.pose().last().pose();
-        
-        for (float y = y1 - offset; y < y2; y += 7) {
-            builder.addVertex(pose, x + 1, Mth.clamp(y, y1, y2), 0).setColor(r, g, b, a);
-            builder.addVertex(pose, x, Mth.clamp(y, y1, y2), 0).setColor(r, g, b, a);
-            builder.addVertex(pose, x, Mth.clamp(y + 4, y1, y2), 0).setColor(r, g, b, a);
-            builder.addVertex(pose, x + 1, Mth.clamp(y + 4, y1, y2), 0).setColor(r, g, b, a);
+        for (float y = y1 - offset[0]; y < y2; y += 7) {
+            graphics.pose().pushMatrix();
+            graphics.pose().translate(0, Mth.clamp(y, y1, y2));
+            graphics.fillGradient(x, 0, x + 1, 4, color, color);
+            graphics.pose().popMatrix();
         }
-        
-        BufferUploader.drawWithShader(builder.buildOrThrow()); 
-        RenderSystem.disableBlend();
     }
     
     private boolean updateBounds(Rectangle fullBounds) {
@@ -261,18 +229,18 @@ public class DisplayHistoryWidget extends WidgetWithBounds implements DraggableC
     }
     
     @Override
-    public boolean mouseClicked(double mouseX, double mouseY, int button) {
+    public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
         for (DisplayEntry entry : DisplayHistoryManager.INSTANCE.getEntries(this)) {
-            if (!ignoreNextMouse && entry.mouseClicked(mouseX, mouseY, button)) {
+            if (!ignoreNextMouse && entry.mouseClicked(event, doubleClick)) {
                 return true;
             }
         }
         
-        return super.mouseClicked(mouseX, mouseY, button);
+        return super.mouseClicked(event, doubleClick);
     }
     
     @Override
-    public boolean mouseReleased(double mouseX, double mouseY, int button) {
+    public boolean mouseReleased(MouseButtonEvent event) {
         if (ignoreNextMouse) {
             ignoreNextMouse = false;
             return true;
@@ -281,12 +249,12 @@ public class DisplayHistoryWidget extends WidgetWithBounds implements DraggableC
         Collection<DisplayEntry> entries = DisplayHistoryManager.INSTANCE.getEntries(this);
         
         for (DisplayEntry entry : entries) {
-            if (entry.mouseReleased(mouseX, mouseY, button)) {
+            if (entry.mouseReleased(event)) {
                 return true;
             }
         }
         
-        if (ConfigObject.getInstance().getFavoriteKeyCode().matchesMouse(button)) {
+        if (ConfigObject.getInstance().getFavoriteKeyCode().matchesMouse(event.button())) {
             Point mouse = PointHelper.ofMouse();
             
             if (containsMouse(mouse)) {
@@ -306,20 +274,20 @@ public class DisplayHistoryWidget extends WidgetWithBounds implements DraggableC
             }
         }
         
-        return super.mouseReleased(mouseX, mouseY, button);
+        return super.mouseReleased(event);
     }
     
     @Override
-    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+    public boolean keyPressed(KeyEvent event) {
         Collection<DisplayEntry> entries = DisplayHistoryManager.INSTANCE.getEntries(this);
         
         for (DisplayEntry entry : entries) {
-            if (entry.keyPressed(keyCode, scanCode, modifiers)) {
+            if (entry.keyPressed(event)) {
                 return true;
             }
         }
         
-        if (ConfigObject.getInstance().getFavoriteKeyCode().matchesKey(keyCode, scanCode)) {
+        if (ConfigObject.getInstance().getFavoriteKeyCode().matchesKey(event.key(), event.scancode())) {
             Point mouse = PointHelper.ofMouse();
             
             if (containsMouse(mouse)) {
@@ -339,7 +307,7 @@ public class DisplayHistoryWidget extends WidgetWithBounds implements DraggableC
             }
         }
         
-        return super.keyPressed(keyCode, scanCode, modifiers);
+        return super.keyPressed(event);
     }
     
     @Override

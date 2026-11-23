@@ -27,11 +27,15 @@ import me.shedaniel.math.Rectangle;
 import me.shedaniel.rei.api.client.gui.widgets.Widget;
 import me.shedaniel.rei.api.client.gui.widgets.WidgetWithBounds;
 import me.shedaniel.rei.api.common.util.CollectionUtils;
-import net.minecraft.client.gui.GuiGraphics;
+import me.shedaniel.rei.api.client.gui.compat.GuiGraphics;
 import net.minecraft.client.gui.components.events.GuiEventListener;
+import net.minecraft.client.input.CharacterEvent;
+import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.input.MouseButtonEvent;
 
 import java.util.Comparator;
 import java.util.List;
+import java.util.Optional;
 import java.util.function.Supplier;
 
 public class MergedWidgetWithBounds extends WidgetWithBounds {
@@ -65,45 +69,45 @@ public class MergedWidgetWithBounds extends WidgetWithBounds {
     }
     
     @Override
-    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+    public boolean keyPressed(KeyEvent event) {
         for (Widget widget : this.widgets) {
-            if (widget.keyPressed(keyCode, scanCode, modifiers))
+            if (widget.keyPressed(event))
                 return true;
         }
         return false;
     }
     
     @Override
-    public boolean keyReleased(int keyCode, int scanCode, int modifiers) {
+    public boolean keyReleased(KeyEvent event) {
         for (Widget widget : this.widgets) {
-            if (widget.keyReleased(keyCode, scanCode, modifiers))
+            if (widget.keyReleased(event))
                 return true;
         }
         return false;
     }
     
     @Override
-    public boolean charTyped(char character, int modifiers) {
+    public boolean charTyped(CharacterEvent event) {
         for (Widget widget : this.widgets) {
-            if (widget.charTyped(character, modifiers))
+            if (widget.charTyped(event))
                 return true;
         }
         return false;
     }
     
     @Override
-    public boolean mouseDragged(double mouseX, double mouseY, int button, double deltaX, double deltaY) {
+    public boolean mouseDragged(MouseButtonEvent event, double deltaX, double deltaY) {
         for (Widget widget : this.widgets) {
-            if (widget.mouseDragged(mouseX, mouseY, button, deltaX, deltaY))
+            if (widget.mouseDragged(event, deltaX, deltaY))
                 return true;
         }
         return false;
     }
     
     @Override
-    public boolean mouseReleased(double mouseX, double mouseY, int button) {
+    public boolean mouseReleased(MouseButtonEvent event) {
         for (Widget widget : this.widgets) {
-            if (widget.mouseReleased(mouseX, mouseY, button))
+            if (widget.mouseReleased(event))
                 return true;
         }
         return false;
@@ -127,5 +131,23 @@ public class MergedWidgetWithBounds extends WidgetWithBounds {
         getBounds().setBounds(bounds);
         render(graphics, mouseX, mouseY, delta);
         getBounds().setBounds(clone);
+    }
+    
+    @Override
+    public boolean containsMouse(double mouseX, double mouseY) {
+        return getBounds().contains(mouseX, mouseY);
+    }
+    
+    @Override
+    public Optional<GuiEventListener> getChildAt(double mouseX, double mouseY) {
+        // Reverse iteration
+        for (int i = widgets.size() - 1; i >= 0; i--) {
+            Widget widget = widgets.get(i);
+            if (widget.containsMouse(mouseX, mouseY)) {
+                return Optional.of(widget);
+            }
+        }
+        
+        return Optional.empty();
     }
 }

@@ -24,7 +24,7 @@
 package me.shedaniel.rei.api.client.gui.widgets;
 
 import me.shedaniel.math.Point;
-import net.minecraft.client.gui.GuiGraphics;
+import me.shedaniel.rei.api.client.gui.compat.GuiGraphics;
 import net.minecraft.network.chat.Component;
 import org.jetbrains.annotations.Nullable;
 
@@ -43,15 +43,6 @@ public abstract class Button extends BaseWidget<Button> {
     }
     
     public abstract int getTextColor(Point mouse);
-    
-    public abstract void setTextureId(@Nullable BiFunction<Button, Point, Integer> textureIdFunction);
-    
-    public final Button textureId(@Nullable BiFunction<Button, Point, Integer> textureIdFunction) {
-        setTextureId(textureIdFunction);
-        return this;
-    }
-    
-    public abstract int getTextureId(Point mouse);
     
     public abstract void onClick();
     

@@ -25,7 +25,6 @@ package me.shedaniel.rei.impl.client.gui.modules;
 
 import com.google.common.collect.Lists;
 import me.shedaniel.clothconfig2.ClothConfigInitializer;
-import me.shedaniel.clothconfig2.api.ScissorsHandler;
 import me.shedaniel.clothconfig2.api.animator.ValueAnimator;
 import me.shedaniel.clothconfig2.api.scroll.ScrollingContainer;
 import me.shedaniel.math.FloatingRectangle;
@@ -39,7 +38,8 @@ import me.shedaniel.rei.impl.client.gui.ScreenOverlayImpl;
 import me.shedaniel.rei.impl.client.gui.modules.entries.SubMenuEntry;
 import me.shedaniel.rei.impl.client.gui.widget.LateRenderable;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import me.shedaniel.rei.api.client.gui.compat.GuiGraphics;
+import net.minecraft.client.input.MouseButtonEvent;
 import org.jetbrains.annotations.ApiStatus;
 
 import java.util.Collection;
@@ -76,8 +76,8 @@ public class Menu extends WidgetWithBounds implements LateRenderable {
     
     public Menu(Rectangle menuStart, Collection<FavoriteMenuEntry> entries, boolean sort) {
         buildEntries(entries, sort);
-        int fullWidth = Minecraft.getInstance().screen.width;
-        int fullHeight = Minecraft.getInstance().screen.height;
+        int fullWidth = Minecraft.getInstance().gui.screen().width;
+        int fullHeight = Minecraft.getInstance().gui.screen().height;
         boolean facingRight = true;
         this.facingDownwards = fullHeight - menuStart.getMaxY() > menuStart.y;
         int y = facingDownwards ? menuStart.getMaxY() : menuStart.y - (scrolling.getMaxScrollHeight() + 2);
@@ -129,7 +129,7 @@ public class Menu extends WidgetWithBounds implements LateRenderable {
     }
     
     public int getInnerHeight(int y) {
-        return Math.min(scrolling.getMaxScrollHeight(), minecraft.screen.height - 20 - y);
+        return Math.min(scrolling.getMaxScrollHeight(), minecraft.gui.screen().height - 20 - y);
     }
     
     public int getMaxEntryWidth() {
@@ -160,7 +160,7 @@ public class Menu extends WidgetWithBounds implements LateRenderable {
             currentY += child.getEntryHeight();
         }
         currentY = innerBounds.y - scrolling.scrollAmountInt();
-        ScissorsHandler.INSTANCE.scissor(scrolling.getScissorBounds());
+        graphics.enableScissor(scrolling.getScissorBounds().x, scrolling.getScissorBounds().y, scrolling.getScissorBounds().getMaxX(), scrolling.getScissorBounds().getMaxY());
         for (FavoriteMenuEntry child : children()) {
             boolean rendering = currentY + child.getEntryHeight() >= innerBounds.y && currentY <= innerBounds.getMaxY();
             boolean containsMouse = contains && mouseY >= currentY && mouseY < currentY + child.getEntryHeight();
@@ -170,24 +170,24 @@ public class Menu extends WidgetWithBounds implements LateRenderable {
             }
             currentY += child.getEntryHeight();
         }
-        ScissorsHandler.INSTANCE.removeLastScissor();
+        graphics.disableScissor();
         setFocused(focused);
-        scrolling.renderScrollBar(graphics, 0, 1, REIRuntime.getInstance().isDarkThemeEnabled() ? 0.8f : 1f);
+        scrolling.renderScrollBar(graphics, 0, REIRuntime.getInstance().isDarkThemeEnabled() ? 0.8f : 1f);
         scrolling.updatePosition(delta);
     }
     
     @Override
-    public boolean mouseClicked(double mouseX, double mouseY, int button) {
-        if (scrolling.updateDraggingState(mouseX, mouseY, button))
+    public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+        if (scrolling.updateDraggingState(event.x(), event.y(), event.button()))
             return true;
-        return super.mouseClicked(mouseX, mouseY, button) || getInnerBounds().contains(mouseX, mouseY);
+        return super.mouseClicked(event, doubleClick) || getInnerBounds().contains(event.x(), event.y());
     }
     
     @Override
-    public boolean mouseDragged(double mouseX, double mouseY, int button, double deltaX, double deltaY) {
-        if (scrolling.mouseDragged(mouseX, mouseY, button, deltaX, deltaY))
+    public boolean mouseDragged(MouseButtonEvent event, double deltaX, double deltaY) {
+        if (scrolling.mouseDragged(event.x(), event.y(), event.button(), deltaX, deltaY))
             return true;
-        return super.mouseDragged(mouseX, mouseY, button, deltaX, deltaY);
+        return super.mouseDragged(event, deltaX, deltaY);
     }
     
     @Override

@@ -25,10 +25,7 @@ package me.shedaniel.rei.impl.client.config.entries;
 
 import com.google.common.collect.Lists;
 import com.google.common.collect.Sets;
-import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.*;
 import me.shedaniel.clothconfig2.ClothConfigInitializer;
-import me.shedaniel.clothconfig2.api.ScissorsHandler;
 import me.shedaniel.clothconfig2.api.scroll.ScrollingContainer;
 import me.shedaniel.math.Point;
 import me.shedaniel.math.Rectangle;
@@ -42,23 +39,24 @@ import me.shedaniel.rei.api.client.search.SearchProvider;
 import me.shedaniel.rei.api.common.entry.EntrySerializer;
 import me.shedaniel.rei.api.common.entry.EntryStack;
 import me.shedaniel.rei.impl.client.gui.ScreenOverlayImpl;
-import me.shedaniel.rei.impl.client.gui.widget.BatchedEntryRendererManager;
+import me.shedaniel.rei.impl.client.gui.widget.EntryRendererManager;
 import me.shedaniel.rei.impl.client.gui.widget.EntryWidget;
 import me.shedaniel.rei.impl.client.gui.widget.UpdatedListWidget;
 import me.shedaniel.rei.impl.client.gui.widget.search.OverlaySearchField;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import me.shedaniel.rei.api.client.gui.compat.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.renderer.GameRenderer;
+import net.minecraft.client.input.CharacterEvent;
+import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.Item;
 import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.Nullable;
-import org.joml.Matrix4f;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -69,7 +67,7 @@ import java.util.function.Predicate;
 import static me.shedaniel.rei.impl.client.gui.widget.entrylist.EntryListWidget.entrySize;
 
 @ApiStatus.Internal
-public class FilteringScreen extends Screen {
+public class FilteringScreen extends me.shedaniel.rei.impl.client.gui.screen.REIScreen {
     protected List<EntryStack<?>> selected = Lists.newArrayList();
     protected final ScrollingContainer scrolling = new ScrollingContainer() {
         @Override
@@ -140,7 +138,7 @@ public class FilteringScreen extends Screen {
                             FilteringListEntry entry = entries.get(i);
                             entry.getBounds().y = entry.backupY - scrolling.scrollAmountInt();
                             if (entry.isSelected() && !entry.isFiltered()) {
-                        configFiltered.add(stack);
+                                configFiltered.add(stack);
                                 entry.dirty = true;
                             }
                         }
@@ -155,7 +153,7 @@ public class FilteringScreen extends Screen {
                             EntryStack<?> stack = entryStacks.get(i);
                             FilteringListEntry entry = entries.get(i);
                             entry.getBounds().y = entry.backupY - scrolling.scrollAmountInt();
-                    if (entry.isSelected() && configFiltered.remove(stack)) {
+                            if (entry.isSelected() && configFiltered.remove(stack)) {
                                 entry.dirty = true;
                             }
                         }
@@ -166,7 +164,7 @@ public class FilteringScreen extends Screen {
         {
             Component backText = Component.literal("↩ ").append(Component.translatable("gui.back"));
             this.backButton = Button.builder(backText, button -> {
-                        minecraft.setScreen(parent);
+                        minecraft.setScreenAndShow(parent);
                         this.parent = null;
                     })
                     .bounds(0, 0, Minecraft.getInstance().font.width(backText) + 10, 20)
@@ -177,7 +175,7 @@ public class FilteringScreen extends Screen {
     
     @Override
     public void onClose() {
-        this.minecraft.setScreen(parent);
+        this.minecraft.setScreenAndShow(parent);
         this.parent = null;
     }
     
@@ -219,13 +217,13 @@ public class FilteringScreen extends Screen {
         UpdatedListWidget.renderAs(minecraft, width, height, bounds.y, height, graphics, delta);
         if (bounds.isEmpty())
             return;
-        ScissorsHandler.INSTANCE.scissor(bounds);
+        graphics.enableScissor(bounds.x, bounds.y, bounds.getMaxX(), bounds.getMaxY());
         for (FilteringListEntry entry : entries)
             entry.clearStacks();
         int skip = Math.max(0, Mth.floor(scrolling.scrollAmount() / (float) entrySize()));
         int nextIndex = skip * innerBounds.width / entrySize();
         int i = nextIndex;
-        BatchedEntryRendererManager<FilteringListEntry> manager = new BatchedEntryRendererManager<>();
+        EntryRendererManager<FilteringListEntry> manager = new EntryRendererManager<>();
         for (; i < entryStacks.size(); i++) {
             EntryStack<?> stack = entryStacks.get(i);
             FilteringListEntry entry = entries.get(nextIndex);
@@ -238,31 +236,25 @@ public class FilteringScreen extends Screen {
         }
         manager.render(graphics, mouseX, mouseY, delta);
         updatePosition(delta);
-        scrolling.renderScrollBar(graphics, 0, 1.0F, REIRuntime.getInstance().isDarkThemeEnabled() ? 0.8F : 1F);
-        graphics.pose().pushPose();
-        graphics.pose().translate(0, 0, 300);
-        this.searchField.render(graphics, mouseX, mouseY, delta);
-        this.selectAllButton.render(graphics, mouseX, mouseY, delta);
-        this.selectNoneButton.render(graphics, mouseX, mouseY, delta);
-        this.hideButton.render(graphics, mouseX, mouseY, delta);
-        this.showButton.render(graphics, mouseX, mouseY, delta);
-        graphics.pose().popPose();
+        scrolling.renderScrollBar(graphics, 0, REIRuntime.getInstance().isDarkThemeEnabled() ? 0.8F : 1F);
+        this.searchField.extractRenderState(graphics, mouseX, mouseY, delta);
+        this.selectAllButton.extractRenderState(graphics, mouseX, mouseY, delta);
+        this.selectNoneButton.extractRenderState(graphics, mouseX, mouseY, delta);
+        this.hideButton.extractRenderState(graphics, mouseX, mouseY, delta);
+        this.showButton.extractRenderState(graphics, mouseX, mouseY, delta);
         
-        ScissorsHandler.INSTANCE.removeLastScissor();
-        Tesselator tesselator = Tesselator.getInstance();
-        BufferBuilder buffer = tesselator.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
-        RenderSystem.enableBlend();
-        RenderSystem.blendFuncSeparate(770, 771, 0, 1);
-        RenderSystem.setShader(GameRenderer::getPositionTexColorShader);
-        Matrix4f matrix = graphics.pose().last().pose();
-        buffer.addVertex(matrix, 0, bounds.y + 4, 0.0F).setUv(0.0F, 1.0F).setColor(0, 0, 0, 0);
-        buffer.addVertex(matrix, width, bounds.y + 4, 0.0F).setUv(1.0F, 1.0F).setColor(0, 0, 0, 0);
-        buffer.addVertex(matrix, width, bounds.y, 0.0F).setUv(1.0F, 0.0F).setColor(0, 0, 0, 255);
-        buffer.addVertex(matrix, 0, bounds.y, 0.0F).setUv(0.0F, 0.0F).setColor(0, 0, 0, 255);
-        BufferUploader.drawWithShader(buffer.buildOrThrow());
-        RenderSystem.disableBlend();
+        graphics.disableScissor();
+        // TODO: add back border
+        /*graphics.drawSpecial(source -> {
+            Matrix4f matrix = graphics.pose().last().pose();
+            VertexConsumer buffer = source.getBuffer(RenderType.gui());
+            buffer.addVertex(matrix, 0, bounds.y + 4, 0.0F).setColor(0, 0, 0, 0);
+            buffer.addVertex(matrix, width, bounds.y + 4, 0.0F).setColor(0, 0, 0, 0);
+            buffer.addVertex(matrix, width, bounds.y, 0.0F).setColor(0, 0, 0, 255);
+            buffer.addVertex(matrix, 0, bounds.y, 0.0F).setColor(0, 0, 0, 255);
+        });*/
         
-        this.backButton.render(graphics, mouseX, mouseY, delta);
+        this.backButton.extractRenderState(graphics, mouseX, mouseY, delta);
         
         if (tooltip != null) {
             ((ScreenOverlayImpl) REIRuntime.getInstance().getOverlay().get()).renderTooltip(graphics, tooltip);
@@ -301,10 +293,10 @@ public class FilteringScreen extends Screen {
     }
     
     @Override
-    public boolean mouseDragged(double mouseX, double mouseY, int button, double dx, double dy) {
-        if (scrolling.mouseDragged(mouseX, mouseY, button, dx, dy))
+    public boolean mouseDragged(MouseButtonEvent event, double dx, double dy) {
+        if (scrolling.mouseDragged(event.x(), event.y(), event.button(), dx, dy))
             return true;
-        return super.mouseDragged(mouseX, mouseY, button, dx, dy);
+        return super.mouseDragged(event, dx, dy);
     }
     
     private void updatePosition(float delta) {
@@ -322,7 +314,7 @@ public class FilteringScreen extends Screen {
     
     public boolean matches(EntryStack<?> stack) {
         EntrySerializer<?> serializer = stack.getDefinition().getSerializer();
-        if (serializer == null || !serializer.supportReading() || !serializer.supportSaving()) {
+        if (serializer == null) {
             return false;
         }
         return lastFilter.test(stack);
@@ -358,65 +350,65 @@ public class FilteringScreen extends Screen {
     }
     
     @Override
-    public boolean mouseClicked(double mouseX, double mouseY, int button) {
-        if (scrolling.updateDraggingState(mouseX, mouseY, button))
+    public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+        if (scrolling.updateDraggingState(event.x(), event.y(), event.button()))
             return true;
         
-        if (getBounds().contains(mouseX, mouseY)) {
-            if (searchField.mouseClicked(mouseX, mouseY, button)) {
+        if (getBounds().contains(event.x(), event.y())) {
+            if (searchField.mouseClicked(event, doubleClick)) {
                 this.points.clear();
                 return true;
-            } else if (selectAllButton.mouseClicked(mouseX, mouseY, button)) {
+            } else if (selectAllButton.mouseClicked(event, doubleClick)) {
                 return true;
-            } else if (selectNoneButton.mouseClicked(mouseX, mouseY, button)) {
+            } else if (selectNoneButton.mouseClicked(event, doubleClick)) {
                 return true;
-            } else if (hideButton.mouseClicked(mouseX, mouseY, button)) {
+            } else if (hideButton.mouseClicked(event, doubleClick)) {
                 return true;
-            } else if (showButton.mouseClicked(mouseX, mouseY, button)) {
+            } else if (showButton.mouseClicked(event, doubleClick)) {
                 return true;
-            } else if (button == 0) {
-                if (!Screen.hasShiftDown()) {
+            } else if (event.button() == 0) {
+                if (!Minecraft.getInstance().hasShiftDown()) {
                     this.points.clear();
                 }
-                this.points.add(new PointPair(new Point(mouseX, mouseY + scrolling.scrollAmount()), null));
+                this.points.add(new PointPair(new Point(event.x(), event.y() + scrolling.scrollAmount()), null));
                 return true;
             }
         }
-        return backButton.mouseClicked(mouseX, mouseY, button);
+        return backButton.mouseClicked(event, doubleClick);
     }
     
     @Override
-    public boolean mouseReleased(double mouseX, double mouseY, int button) {
-        if (button == 0 && !points.isEmpty()) {
+    public boolean mouseReleased(MouseButtonEvent event) {
+        if (event.button() == 0 && !points.isEmpty()) {
             PointPair pair = this.points.get(points.size() - 1);
             if (pair.secondPoint() == null) {
-                this.points.set(points.size() - 1, new PointPair(pair.firstPoint(), new Point(mouseX, mouseY + scrolling.scrollAmount())));
+                this.points.set(points.size() - 1, new PointPair(pair.firstPoint(), new Point(event.x(), event.y() + scrolling.scrollAmount())));
                 return true;
             }
         }
-        return super.mouseReleased(mouseX, mouseY, button);
+        return super.mouseReleased(event);
     }
     
     @Override
-    public boolean charTyped(char chr, int keyCode) {
+    public boolean charTyped(CharacterEvent event) {
         for (GuiEventListener element : children())
-            if (element.charTyped(chr, keyCode))
+            if (element.charTyped(event))
                 return true;
-        return super.charTyped(chr, keyCode);
+        return super.charTyped(event);
     }
     
     @Override
-    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+    public boolean keyPressed(KeyEvent event) {
         for (GuiEventListener element : children())
-            if (element.keyPressed(keyCode, scanCode, modifiers))
+            if (element.keyPressed(event))
                 return true;
-        if (Screen.isSelectAll(keyCode)) {
+        if (event.isSelectAll()) {
             this.points.clear();
             this.points.add(new PointPair(new Point(-Integer.MAX_VALUE / 2, -Integer.MAX_VALUE / 2), new Point(Integer.MAX_VALUE / 2, Integer.MAX_VALUE / 2)));
             return true;
         }
-        if (keyCode == 256 && this.shouldCloseOnEsc()) {
-            this.backButton.onPress();
+        if (event.key() == 256 && this.shouldCloseOnEsc()) {
+            this.backButton.onPress(event);
             return true;
         }
         return false;
@@ -465,9 +457,7 @@ public class FilteringScreen extends Screen {
             if (isSelected()) {
                 boolean filtered = isFiltered();
                 Rectangle bounds = getBounds();
-                RenderSystem.disableDepthTest();
                 graphics.fillGradient(bounds.x, bounds.y, bounds.getMaxX(), bounds.getMaxY(), filtered ? 0x90ffffff : 0x55ffffff, filtered ? 0x90ffffff : 0x55ffffff);
-                RenderSystem.enableDepthTest();
             }
         }
         
@@ -487,9 +477,7 @@ public class FilteringScreen extends Screen {
         protected void drawBackground(GuiGraphics graphics, int mouseX, int mouseY, float delta) {
             if (isFiltered()) {
                 Rectangle bounds = getBounds();
-                RenderSystem.disableDepthTest();
                 graphics.fillGradient(bounds.x, bounds.y, bounds.getMaxX(), bounds.getMaxY(), 0xffff0000, 0xffff0000);
-                RenderSystem.enableDepthTest();
             }
         }
         

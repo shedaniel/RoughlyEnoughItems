@@ -29,7 +29,7 @@ import me.shedaniel.rei.api.common.entry.EntryStack;
 import me.shedaniel.rei.api.common.entry.type.EntryTypeRegistry;
 import me.shedaniel.rei.api.common.entry.type.VanillaEntryTypes;
 import me.shedaniel.rei.api.common.fluid.FluidSupportProvider;
-import me.shedaniel.rei.api.common.plugins.REIServerPlugin;
+import me.shedaniel.rei.api.common.plugins.REICommonPlugin;
 import me.shedaniel.rei.api.common.transfer.info.stack.PlayerInventorySlotAccessor;
 import me.shedaniel.rei.api.common.transfer.info.stack.SlotAccessor;
 import me.shedaniel.rei.api.common.transfer.info.stack.SlotAccessorRegistry;
@@ -37,7 +37,7 @@ import me.shedaniel.rei.api.common.transfer.info.stack.VanillaSlotAccessor;
 import me.shedaniel.rei.plugin.client.entry.FluidEntryDefinition;
 import me.shedaniel.rei.plugin.client.entry.ItemEntryDefinition;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import org.jetbrains.annotations.ApiStatus;
@@ -47,8 +47,8 @@ import java.util.Optional;
 import java.util.stream.Stream;
 
 @ApiStatus.Internal
-public class DefaultRuntimePlugin implements REIServerPlugin {
-    public static final ResourceLocation PLUGIN = ResourceLocation.fromNamespaceAndPath("roughlyenoughitems", "default_runtime_plugin");
+public class DefaultRuntimePlugin implements REICommonPlugin {
+    public static final Identifier PLUGIN = Identifier.fromNamespaceAndPath("roughlyenoughitems", "default_runtime_plugin");
     
     @Override
     public void registerEntryTypes(EntryTypeRegistry registry) {
@@ -66,12 +66,12 @@ public class DefaultRuntimePlugin implements REIServerPlugin {
     
     @Override
     public void registerSlotAccessors(SlotAccessorRegistry registry) {
-        registry.register(ResourceLocation.fromNamespaceAndPath("roughlyenoughitems", "vanilla"),
+        registry.register(Identifier.fromNamespaceAndPath("roughlyenoughitems", "vanilla"),
                 slotAccessor -> slotAccessor instanceof VanillaSlotAccessor,
                 new SlotAccessorRegistry.Serializer() {
                     @Override
                     public SlotAccessor read(AbstractContainerMenu menu, Player player, CompoundTag tag) {
-                        int slot = tag.getInt("Slot");
+                        int slot = tag.getInt("Slot").orElseThrow();
                         return new VanillaSlotAccessor(menu.slots.get(slot));
                     }
                     
@@ -86,12 +86,12 @@ public class DefaultRuntimePlugin implements REIServerPlugin {
                         return tag;
                     }
                 });
-        registry.register(ResourceLocation.fromNamespaceAndPath("roughlyenoughitems", "player"),
+        registry.register(Identifier.fromNamespaceAndPath("roughlyenoughitems", "player"),
                 slotAccessor -> slotAccessor instanceof PlayerInventorySlotAccessor,
                 new SlotAccessorRegistry.Serializer() {
                     @Override
                     public SlotAccessor read(AbstractContainerMenu menu, Player player, CompoundTag tag) {
-                        int slot = tag.getInt("Slot");
+                        int slot = tag.getInt("Slot").orElseThrow();
                         return new PlayerInventorySlotAccessor(player, slot);
                     }
                     

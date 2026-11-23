@@ -23,36 +23,36 @@
 
 package me.shedaniel.rei.api.client.gui.config;
 
+import me.shedaniel.rei.api.client.gui.widgets.utils.PanelTextures;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.resources.language.I18n;
+import net.minecraft.resources.Identifier;
 
 import java.util.Locale;
 
 @Environment(EnvType.CLIENT)
-public enum RecipeBorderType {
-    DEFAULT(66),
-    LIGHTER(0),
-    NONE(0, false);
+public enum RecipeBorderType implements PanelTextures {
+    DEFAULT(Identifier.parse("roughlyenoughitems:widget/panel_default"), Identifier.parse("roughlyenoughitems:widget/panel_default_dark")),
+    LIGHTER(Identifier.parse("roughlyenoughitems:widget/panel_lighter"), Identifier.parse("roughlyenoughitems:widget/panel_lighter_dark")),
+    NONE(Identifier.parse("roughlyenoughitems:widget/panel_none"), Identifier.parse("roughlyenoughitems:widget/panel_none_dark"));
     
-    private int offset;
-    private boolean render;
+    private final Identifier texture;
+    private final Identifier darkTexture;
     
-    RecipeBorderType(int offset) {
-        this(offset, true);
+    RecipeBorderType(Identifier texture, Identifier darkTexture) {
+        this.texture = texture;
+        this.darkTexture = darkTexture;
     }
     
-    RecipeBorderType(int offset, boolean render) {
-        this.offset = offset;
-        this.render = render;
+    @Override
+    public Identifier texture() {
+        return texture;
     }
     
-    public int getYOffset() {
-        return offset;
-    }
-    
-    public boolean isRendering() {
-        return render;
+    @Override
+    public Identifier darkTexture() {
+        return darkTexture;
     }
     
     @Override
