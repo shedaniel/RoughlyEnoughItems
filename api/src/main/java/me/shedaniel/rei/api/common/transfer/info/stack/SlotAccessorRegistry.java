@@ -24,10 +24,10 @@
 package me.shedaniel.rei.api.common.transfer.info.stack;
 
 import me.shedaniel.rei.api.common.plugins.PluginManager;
-import me.shedaniel.rei.api.common.plugins.REIServerPlugin;
+import me.shedaniel.rei.api.common.plugins.REICommonPlugin;
 import me.shedaniel.rei.api.common.registry.Reloadable;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import org.jetbrains.annotations.ApiStatus;
@@ -36,18 +36,18 @@ import org.jetbrains.annotations.Nullable;
 import java.util.function.Predicate;
 
 @ApiStatus.Experimental
-public interface SlotAccessorRegistry extends Reloadable<REIServerPlugin> {
+public interface SlotAccessorRegistry extends Reloadable<REICommonPlugin> {
     /**
      * @return the instance of {@link SlotAccessorRegistry}
      */
     static SlotAccessorRegistry getInstance() {
-        return PluginManager.getServerInstance().get(SlotAccessorRegistry.class);
+        return PluginManager.getInstance().get(SlotAccessorRegistry.class);
     }
     
-    void register(ResourceLocation id, Predicate<SlotAccessor> accessorPredicate, Serializer serializer);
+    void register(Identifier id, Predicate<SlotAccessor> accessorPredicate, Serializer serializer);
     
     @Nullable
-    Serializer get(ResourceLocation id);
+    Serializer get(Identifier id);
     
     CompoundTag save(AbstractContainerMenu menu, Player player, SlotAccessor accessor);
     

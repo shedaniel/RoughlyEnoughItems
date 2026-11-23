@@ -4,16 +4,13 @@
   "compatibilityLevel": "JAVA_8",
   "client": [
     "MixinClientPacketListener",
-    "MixinEffectRenderingInventoryScreen",
-    "MixinFontSet",
     "MixinInputConstants",
     "MixinInputConstantsKey",
     "MixinRecipeToast"
   ],
   "mixins": [
     "MixinPacketEncoder",
-    "MixinTagLoader",
-    "MixinTagManager"
+    "MixinTagLoader"
   ],
   "injectors": {
     "maxShiftBy": 5,

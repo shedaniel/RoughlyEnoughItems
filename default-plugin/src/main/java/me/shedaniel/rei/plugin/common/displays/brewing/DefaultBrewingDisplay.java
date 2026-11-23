@@ -24,18 +24,18 @@
 package me.shedaniel.rei.plugin.common.displays.brewing;
 
 import com.google.common.collect.Lists;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import me.shedaniel.rei.api.common.category.CategoryIdentifier;
 import me.shedaniel.rei.api.common.display.Display;
 import me.shedaniel.rei.api.common.display.DisplaySerializer;
 import me.shedaniel.rei.api.common.entry.EntryIngredient;
 import me.shedaniel.rei.api.common.entry.EntryStack;
 import me.shedaniel.rei.api.common.util.EntryIngredients;
-import me.shedaniel.rei.api.common.util.EntryStacks;
 import me.shedaniel.rei.plugin.common.BuiltinPlugin;
 import net.minecraft.ChatFormatting;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
 import org.jetbrains.annotations.ApiStatus;
@@ -43,6 +43,7 @@ import org.jetbrains.annotations.ApiStatus;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Optional;
 
 /**
  * The default display for brewing recipes.
@@ -51,21 +52,38 @@ import java.util.List;
  */
 @ApiStatus.Internal
 public class DefaultBrewingDisplay implements Display {
-    private EntryStack<?> output;
-    private EntryIngredient reactant, input;
+    public static final DisplaySerializer<DefaultBrewingDisplay> SERIALIZER = DisplaySerializer.of(
+            RecordCodecBuilder.mapCodec(instance -> instance.group(
+                    EntryIngredient.codec().fieldOf("input").forGetter(d -> d.input),
+                    EntryIngredient.codec().fieldOf("reactant").forGetter(d -> d.reactant),
+                    EntryIngredient.codec().fieldOf("output").forGetter(d -> d.output)
+            ).apply(instance, DefaultBrewingDisplay::new)),
+            StreamCodec.composite(
+                    EntryIngredient.streamCodec(),
+                    d -> d.input,
+                    EntryIngredient.streamCodec(),
+                    d -> d.reactant,
+                    EntryIngredient.streamCodec(),
+                    d -> d.output,
+                    DefaultBrewingDisplay::new
+            ));
+    
+    private final EntryIngredient reactant;
+    private final EntryIngredient input;
+    private final EntryIngredient output;
     
     public DefaultBrewingDisplay(BrewingRecipe recipe) {
-        this(recipe.input, recipe.ingredient, recipe.output);
+        this(recipe.input(), recipe.ingredient(), recipe.output());
     }
     
     public DefaultBrewingDisplay(Ingredient input, Ingredient reactant, ItemStack output) {
-        this(EntryIngredients.ofIngredient(input), EntryIngredients.ofIngredient(reactant), EntryStacks.of(output));
+        this(EntryIngredients.ofIngredient(input), EntryIngredients.ofIngredient(reactant), EntryIngredients.of(output));
     }
     
-    public DefaultBrewingDisplay(EntryIngredient input, EntryIngredient reactant, EntryStack<?> output) {
+    public DefaultBrewingDisplay(EntryIngredient input, EntryIngredient reactant, EntryIngredient output) {
         this.input = input.map(stack -> stack.copy().tooltip(Component.translatable("category.rei.brewing.input").withStyle(ChatFormatting.YELLOW)));
         this.reactant = reactant.map(stack -> stack.copy().tooltip(Component.translatable("category.rei.brewing.reactant").withStyle(ChatFormatting.YELLOW)));
-        this.output = output.copy().tooltip(Component.translatable("category.rei.brewing.result").withStyle(ChatFormatting.YELLOW));
+        this.output = output.map(stack -> stack.copy().tooltip(Component.translatable("category.rei.brewing.result").withStyle(ChatFormatting.YELLOW)));
     }
     
     @Override
@@ -75,7 +93,7 @@ public class DefaultBrewingDisplay implements Display {
     
     @Override
     public List<EntryIngredient> getOutputEntries() {
-        return Collections.singletonList(EntryIngredient.of(output));
+        return Collections.singletonList(output);
     }
     
     @Override
@@ -83,32 +101,22 @@ public class DefaultBrewingDisplay implements Display {
         return BuiltinPlugin.BREWING;
     }
     
+    @Override
+    public Optional<Identifier> getDisplayLocation() {
+        return Optional.empty();
+    }
+    
+    @Override
+    public DisplaySerializer<? extends Display> getSerializer() {
+        return SERIALIZER;
+    }
+    
     public List<EntryStack<?>> getOutput(int slot) {
         List<EntryStack<?>> stack = new ArrayList<>();
         for (int i = 0; i < slot * 2; i++)
             stack.add(EntryStack.empty());
         for (int i = 0; i < 6 - slot * 2; i++)
-            stack.add(output);
+            stack.add(output.get(0));
         return stack;
-    }
-    
-    public static DisplaySerializer<DefaultBrewingDisplay> serializer() {
-        return new DisplaySerializer<DefaultBrewingDisplay>() {
-            @Override
-            public CompoundTag save(CompoundTag tag, DefaultBrewingDisplay display) {
-                tag.put("input", display.input.saveIngredient());
-                tag.put("reactant", display.reactant.saveIngredient());
-                tag.put("output", display.output.saveStack());
-                return tag;
-            }
-            
-            @Override
-            public DefaultBrewingDisplay read(CompoundTag tag) {
-                EntryIngredient input = EntryIngredient.read(tag.getList("input", Tag.TAG_COMPOUND));
-                EntryIngredient reactant = EntryIngredient.read(tag.getList("reactant", Tag.TAG_COMPOUND));
-                EntryStack<?> output = EntryStack.read(tag.getCompound("output"));
-                return new DefaultBrewingDisplay(input, reactant, output);
-            }
-        };
     }
 }

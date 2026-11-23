@@ -24,15 +24,16 @@
 package me.shedaniel.rei;
 
 import com.google.common.collect.ImmutableList;
+import dev.architectury.event.events.common.LifecycleEvent;
 import dev.architectury.platform.Mod;
 import dev.architectury.platform.Platform;
 import dev.architectury.registry.ReloadListenerRegistry;
 import dev.architectury.utils.Env;
 import dev.architectury.utils.EnvExecutor;
+import dev.architectury.utils.GameInstance;
+import me.shedaniel.rei.api.common.entry.EntryIngredient;
 import me.shedaniel.rei.api.common.entry.type.EntryType;
-import me.shedaniel.rei.api.common.plugins.PluginView;
-import me.shedaniel.rei.api.common.plugins.REIPlugin;
-import me.shedaniel.rei.api.common.plugins.REIServerPlugin;
+import me.shedaniel.rei.api.common.plugins.REICommonPlugin;
 import me.shedaniel.rei.impl.Internals;
 import me.shedaniel.rei.impl.common.InternalLogger;
 import me.shedaniel.rei.impl.common.category.CategoryIdentifierImpl;
@@ -52,27 +53,27 @@ import me.shedaniel.rei.impl.common.logging.performance.PerformanceLoggerImpl;
 import me.shedaniel.rei.impl.common.plugins.PluginManagerImpl;
 import me.shedaniel.rei.impl.common.plugins.ReloadInterruptionContext;
 import me.shedaniel.rei.impl.common.plugins.ReloadManagerImpl;
-import me.shedaniel.rei.impl.common.registry.RecipeManagerContextImpl;
-import me.shedaniel.rei.impl.common.transfer.MenuInfoRegistryImpl;
+import me.shedaniel.rei.impl.common.registry.displays.ServerDisplayRegistryImpl;
 import me.shedaniel.rei.impl.common.transfer.SlotAccessorRegistryImpl;
 import me.shedaniel.rei.impl.common.util.InstanceHelper;
+import me.shedaniel.rei.impl.init.PlatformAdapter;
 import me.shedaniel.rei.impl.init.PluginDetector;
 import me.shedaniel.rei.impl.init.PrimitivePlatformAdapter;
 import net.minecraft.core.RegistryAccess;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.PackType;
 import net.minecraft.util.Unit;
-import org.apache.commons.lang3.mutable.MutableLong;
+import net.minecraft.world.item.crafting.Ingredient;
 import org.apache.logging.log4j.Level;
 import org.apache.logging.log4j.LogManager;
 import org.jetbrains.annotations.ApiStatus;
 
 import java.util.Comparator;
+import java.util.Optional;
 import java.util.ServiceLoader;
 import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.function.Supplier;
-import java.util.function.UnaryOperator;
 
 @ApiStatus.Internal
 public class RoughlyEnoughItemsCore {
@@ -85,13 +86,13 @@ public class RoughlyEnoughItemsCore {
                 logger.info("Minecraft: " + adapter.getMinecraftVersion());
                 logger.info("Side: " + (adapter.isClient() ? "client" : "server"));
                 logger.info("Development: " + adapter.isDev());
-                logger.info("Version: " + Platform.getOptionalMod("roughlyenoughitems").map(Mod::getVersion).orElse(null));
+                logger.info("Version: " + getOptionalMod("roughlyenoughitems").map(Mod::getVersion).orElse(null));
                 logger.info("Loader:");
-                logger.info("- " + (fabric ? "Fabric" : "Forge") + ": " + Platform.getOptionalMod(fabric ? "fabricloader" : "forge").map(Mod::getVersion).orElse(null));
-                if (fabric) logger.info("- Fabric API: " + Platform.getOptionalMod("fabric").map(Mod::getVersion).orElse(null));
+                logger.info("- " + (fabric ? "Fabric" : "Forge") + ": " + getOptionalMod(fabric ? "fabricloader" : "forge").map(Mod::getVersion).orElse(null));
+                if (fabric) logger.info("- Fabric API: " + getOptionalMod("fabric-api", "fabric").map(Mod::getVersion).orElse(null));
                 logger.info("Dependencies:");
-                logger.info("- Cloth Config: " + Platform.getOptionalMod(fabric ? "cloth-config2" : "cloth_config").map(Mod::getVersion).orElse(null));
-                logger.info("- Architectury: " + Platform.getOptionalMod("architectury").map(Mod::getVersion).orElse(null));
+                logger.info("- Cloth Config: " + getOptionalMod(fabric ? "cloth-config" : "cloth_config", fabric ? "cloth-config2" : "cloth_config").map(Mod::getVersion).orElse(null));
+                logger.info("- Architectury: " + getOptionalMod("architectury").map(Mod::getVersion).orElse(null));
                 String mixin = "null";
                 try {
                     mixin = (String) Class.forName("org.spongepowered.asm.launch.MixinBootstrap").getDeclaredField("VERSION").get(null);
@@ -117,6 +118,17 @@ public class RoughlyEnoughItemsCore {
         consumer.accept(object);
         return object;
     }
+
+    private static Optional<Mod> getOptionalMod(String... ids) {
+        for (String id : ids) {
+            try {
+                return Platform.getOptionalMod(id);
+            } catch (Throwable ignored) {
+            }
+        }
+
+        return Optional.empty();
+    }
     
     static {
         attachCommonInternals();
@@ -128,41 +140,39 @@ public class RoughlyEnoughItemsCore {
     public static void attachCommonInternals() {
         Internals.attachInstanceSupplier(LOGGER, "logger");
         CategoryIdentifierImpl.attach();
-        Internals.attachInstance((Function<ResourceLocation, EntryType<?>>) DeferringEntryTypeProviderImpl.INSTANCE, "entryTypeDeferred");
+        Internals.attachInstance((Function<Ingredient, EntryIngredient>) ingredient -> PlatformAdapter.get().fromIngredient(ingredient), "ingredientToEntryIngredient");
+        Internals.attachInstance((Function<Identifier, EntryType<?>>) DeferringEntryTypeProviderImpl.INSTANCE, "entryTypeDeferred");
         Internals.attachInstance((Supplier<RegistryAccess>) () -> InstanceHelper.getInstance().registryAccess(), "registryAccess");
         Internals.attachInstance(EntryStackProviderImpl.INSTANCE, Internals.EntryStackProvider.class);
         Internals.attachInstance(NbtHasherProviderImpl.INSTANCE, Internals.NbtHasherProvider.class);
         Internals.attachInstance(EntryIngredientImpl.INSTANCE, Internals.EntryIngredientProvider.class);
         Internals.attachInstanceSupplier(new PluginManagerImpl<>(
-                REIPlugin.class,
-                UnaryOperator.identity(),
+                REICommonPlugin.class,
+                new SlotAccessorRegistryImpl(),
                 new EntryTypeRegistryImpl(),
                 new EntrySettingsAdapterRegistryImpl(),
-                new RecipeManagerContextImpl<>(),
                 new ItemComparatorRegistryImpl(),
                 new FluidComparatorRegistryImpl(),
                 new DisplaySerializerRegistryImpl(),
+                new ServerDisplayRegistryImpl(),
                 new FluidSupportProviderImpl()), "commonPluginManager");
-        Internals.attachInstanceSupplier(new PluginManagerImpl<>(
-                REIServerPlugin.class,
-                view -> view.then(PluginView.getInstance()),
-                new MenuInfoRegistryImpl(),
-                new SlotAccessorRegistryImpl()), "serverPluginManager");
     }
     
     public void onInitialize() {
         PluginDetector detector = getPluginDetector();
         detector.detectCommonPlugins();
-        detector.detectServerPlugins();
         RoughlyEnoughItemsNetwork.onInitialize();
         
         if (Platform.getEnvironment() == Env.SERVER) {
-            MutableLong lastReload = new MutableLong(-1);
-            ReloadListenerRegistry.register(PackType.SERVER_DATA, (preparationBarrier, resourceManager, profilerFiller, profilerFiller2, executor, executor2) -> {
+            LifecycleEvent.SERVER_STARTED.register(server -> {
+                ReloadManagerImpl.reloadPlugins(null, ReloadInterruptionContext.ofNever());
+            });
+            ReloadListenerRegistry.register(PackType.SERVER_DATA, (sharedState, executor, preparationBarrier, executor2) -> {
                 return preparationBarrier.wait(Unit.INSTANCE).thenRunAsync(() -> {
+                    if (GameInstance.getServer() == null) return;
                     ReloadManagerImpl.reloadPlugins(null, ReloadInterruptionContext.ofNever());
                 }, executor2);
-            });
+            }, Identifier.fromNamespaceAndPath("roughlyenoughitems", "reload_plugins"));
         }
     }
     

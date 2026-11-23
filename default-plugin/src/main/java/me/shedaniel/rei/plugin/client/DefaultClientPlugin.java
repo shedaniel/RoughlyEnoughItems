@@ -47,6 +47,7 @@ import me.shedaniel.rei.api.common.entry.EntryStack;
 import me.shedaniel.rei.api.common.entry.type.VanillaEntryTypes;
 import me.shedaniel.rei.api.common.util.EntryIngredients;
 import me.shedaniel.rei.api.common.util.EntryStacks;
+import me.shedaniel.rei.impl.common.InternalLogger;
 import me.shedaniel.rei.impl.ClientInternals;
 import me.shedaniel.rei.plugin.autocrafting.InventoryCraftingTransferHandler;
 import me.shedaniel.rei.plugin.autocrafting.recipebook.DefaultRecipeBookHandler;
@@ -56,8 +57,11 @@ import me.shedaniel.rei.plugin.client.categories.beacon.DefaultBeaconBaseCategor
 import me.shedaniel.rei.plugin.client.categories.beacon.DefaultBeaconPaymentCategory;
 import me.shedaniel.rei.plugin.client.categories.cooking.DefaultCookingCategory;
 import me.shedaniel.rei.plugin.client.categories.crafting.DefaultCraftingCategory;
-import me.shedaniel.rei.plugin.client.categories.crafting.filler.*;
 import me.shedaniel.rei.plugin.client.categories.tag.DefaultTagCategory;
+import me.shedaniel.rei.plugin.client.displays.ClientsidedCookingDisplay;
+import me.shedaniel.rei.plugin.client.displays.ClientsidedCraftingDisplay;
+import me.shedaniel.rei.plugin.client.displays.ClientsidedSmithingDisplay;
+import me.shedaniel.rei.plugin.client.displays.ClientsidedStoneCuttingDisplay;
 import me.shedaniel.rei.plugin.client.exclusionzones.DefaultPotionEffectExclusionZones;
 import me.shedaniel.rei.plugin.client.exclusionzones.DefaultRecipeBookExclusionZones;
 import me.shedaniel.rei.plugin.client.favorites.GameModeFavoriteEntry;
@@ -71,10 +75,6 @@ import me.shedaniel.rei.plugin.common.displays.beacon.DefaultBeaconBaseDisplay;
 import me.shedaniel.rei.plugin.common.displays.beacon.DefaultBeaconPaymentDisplay;
 import me.shedaniel.rei.plugin.common.displays.brewing.BrewingRecipe;
 import me.shedaniel.rei.plugin.common.displays.brewing.DefaultBrewingDisplay;
-import me.shedaniel.rei.plugin.common.displays.cooking.DefaultBlastingDisplay;
-import me.shedaniel.rei.plugin.common.displays.cooking.DefaultSmeltingDisplay;
-import me.shedaniel.rei.plugin.common.displays.cooking.DefaultSmokingDisplay;
-import me.shedaniel.rei.plugin.common.displays.crafting.DefaultCraftingDisplay;
 import me.shedaniel.rei.plugin.common.displays.tag.DefaultTagDisplay;
 import me.shedaniel.rei.plugin.common.displays.tag.TagNodes;
 import net.fabricmc.api.EnvType;
@@ -83,12 +83,13 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.inventory.*;
 import net.minecraft.client.gui.screens.recipebook.RecipeUpdateListener;
 import net.minecraft.core.Holder;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.core.Registry;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.tags.TagKey;
@@ -97,14 +98,21 @@ import net.minecraft.world.item.*;
 import net.minecraft.world.item.alchemy.Potion;
 import net.minecraft.world.item.alchemy.PotionBrewing;
 import net.minecraft.world.item.alchemy.PotionContents;
-import net.minecraft.world.item.crafting.*;
+import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.item.crafting.display.FurnaceRecipeDisplay;
+import net.minecraft.world.item.crafting.display.RecipeDisplayId;
+import net.minecraft.world.item.crafting.display.ShapedCraftingRecipeDisplay;
+import net.minecraft.world.item.crafting.display.ShapelessCraftingRecipeDisplay;
+import net.minecraft.world.item.crafting.display.SmithingRecipeDisplay;
+import net.minecraft.world.item.crafting.display.StonecutterRecipeDisplay;
 import net.minecraft.world.item.enchantment.Enchantment;
+import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.item.enchantment.EnchantmentInstance;
+import net.minecraft.world.item.enchantment.Repairable;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.ComposterBlock;
 import net.minecraft.world.level.block.WeatheringCopper;
-import net.minecraft.world.level.block.entity.AbstractFurnaceBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.FluidState;
@@ -121,25 +129,14 @@ import java.util.stream.Stream;
 @Environment(EnvType.CLIENT)
 @ApiStatus.Internal
 public class DefaultClientPlugin implements REIClientPlugin, BuiltinClientPlugin {
-    private static final CraftingRecipeFiller<?>[] CRAFTING_RECIPE_FILLERS = new CraftingRecipeFiller[]{
-            new TippedArrowRecipeFiller(),
-            new ShulkerBoxColoringFiller(),
-            new BannerDuplicateRecipeFiller(),
-            new ShieldDecorationRecipeFiller(),
-            new SuspiciousStewRecipeFiller(),
-            new BookCloningRecipeFiller(),
-            new FireworkRocketRecipeFiller(),
-            new ArmorDyeRecipeFiller(),
-            new MapCloningRecipeFiller(),
-            new MapExtendingRecipeFiller()
-    };
-    
+    private static Boolean fluidEntriesAvailable;
+
     public DefaultClientPlugin() {
         ClientInternals.attachInstance((Supplier<Object>) () -> this, "builtinClientPlugin");
     }
     
     @Override
-    public void registerBrewingRecipe(Ingredient input, Ingredient ingredient, ItemStack output) {
+    public void registerBrewingRecipe(EntryIngredient input, EntryIngredient ingredient, EntryIngredient output) {
         DisplayRegistry.getInstance().add(new BrewingRecipe(input, ingredient, output));
     }
     
@@ -179,17 +176,19 @@ public class DefaultClientPlugin implements REIClientPlugin, BuiltinClientPlugin
             }
         }
         
-        for (Fluid fluid : BuiltInRegistries.FLUID) {
-            FluidState state = fluid.defaultFluidState();
-            if (!state.isEmpty() && state.isSource()) {
-                registry.addEntry(EntryStacks.of(fluid));
+        if (canUseFluidEntries()) {
+            for (Fluid fluid : BuiltInRegistries.FLUID) {
+                FluidState state = fluid.defaultFluidState();
+                if (!state.isEmpty() && state.isSource()) {
+                    registry.addEntry(EntryStacks.of(fluid));
+                }
             }
         }
     }
     
     private static Map<CreativeModeTab, Collection<ItemStack>> collectTabs() {
         try {
-            return (Map<CreativeModeTab, Collection<ItemStack>>) Class.forName(Platform.isForge() ? "me.shedaniel.rei.impl.client.forge.CreativeModeTabCollectorImpl"
+            return (Map<CreativeModeTab, Collection<ItemStack>>) Class.forName(Platform.isNeoForge() ? "me.shedaniel.rei.impl.client.forge.CreativeModeTabCollectorImpl"
                             : "me.shedaniel.rei.impl.client.fabric.CreativeModeTabCollectorImpl")
                     .getDeclaredMethod("collectTabs")
                     .invoke(null);
@@ -200,19 +199,19 @@ public class DefaultClientPlugin implements REIClientPlugin, BuiltinClientPlugin
     
     @Override
     public void registerCollapsibleEntries(CollapsibleEntryRegistry registry) {
-        registry.group(ResourceLocation.fromNamespaceAndPath("roughlyenoughitems", "enchanted_book"), Component.translatable("item.minecraft.enchanted_book"),
+        registry.group(Identifier.fromNamespaceAndPath("roughlyenoughitems", "enchanted_book"), Component.translatable("item.minecraft.enchanted_book"),
                 stack -> stack.getType() == VanillaEntryTypes.ITEM && stack.<ItemStack>castValue().is(Items.ENCHANTED_BOOK));
-        registry.group(ResourceLocation.fromNamespaceAndPath("roughlyenoughitems", "potion"), Component.translatable("item.minecraft.potion"),
+        registry.group(Identifier.fromNamespaceAndPath("roughlyenoughitems", "potion"), Component.translatable("item.minecraft.potion"),
                 stack -> stack.getType() == VanillaEntryTypes.ITEM && stack.<ItemStack>castValue().is(Items.POTION));
-        registry.group(ResourceLocation.fromNamespaceAndPath("roughlyenoughitems", "splash_potion"), Component.translatable("item.minecraft.splash_potion"),
+        registry.group(Identifier.fromNamespaceAndPath("roughlyenoughitems", "splash_potion"), Component.translatable("item.minecraft.splash_potion"),
                 stack -> stack.getType() == VanillaEntryTypes.ITEM && stack.<ItemStack>castValue().is(Items.SPLASH_POTION));
-        registry.group(ResourceLocation.fromNamespaceAndPath("roughlyenoughitems", "lingering_potion"), Component.translatable("item.minecraft.lingering_potion"),
+        registry.group(Identifier.fromNamespaceAndPath("roughlyenoughitems", "lingering_potion"), Component.translatable("item.minecraft.lingering_potion"),
                 stack -> stack.getType() == VanillaEntryTypes.ITEM && stack.<ItemStack>castValue().is(Items.LINGERING_POTION));
-        registry.group(ResourceLocation.fromNamespaceAndPath("roughlyenoughitems", "spawn_egg"), Component.translatable("text.rei.spawn_egg"),
+        registry.group(Identifier.fromNamespaceAndPath("roughlyenoughitems", "spawn_egg"), Component.translatable("text.rei.spawn_egg"),
                 stack -> stack.getType() == VanillaEntryTypes.ITEM && stack.<ItemStack>castValue().getItem() instanceof SpawnEggItem);
-        registry.group(ResourceLocation.fromNamespaceAndPath("roughlyenoughitems", "tipped_arrow"), Component.translatable("item.minecraft.tipped_arrow"),
+        registry.group(Identifier.fromNamespaceAndPath("roughlyenoughitems", "tipped_arrow"), Component.translatable("item.minecraft.tipped_arrow"),
                 stack -> stack.getType() == VanillaEntryTypes.ITEM && stack.<ItemStack>castValue().is(Items.TIPPED_ARROW));
-        registry.group(ResourceLocation.fromNamespaceAndPath("roughlyenoughitems", "music_disc"), Component.translatable("text.rei.music_disc"),
+        registry.group(Identifier.fromNamespaceAndPath("roughlyenoughitems", "music_disc"), Component.translatable("text.rei.music_disc"),
                 stack -> stack.getType() == VanillaEntryTypes.ITEM && stack.<ItemStack>castValue().has(DataComponents.JUKEBOX_PLAYABLE));
     }
     
@@ -220,9 +219,9 @@ public class DefaultClientPlugin implements REIClientPlugin, BuiltinClientPlugin
     public void registerCategories(CategoryRegistry registry) {
         registry.add(
                 new DefaultCraftingCategory(),
-                new DefaultCookingCategory(SMELTING, EntryStacks.of(Items.FURNACE), "category.rei.smelting"),
-                new DefaultCookingCategory(SMOKING, EntryStacks.of(Items.SMOKER), "category.rei.smoking"),
-                new DefaultCookingCategory(BLASTING, EntryStacks.of(Items.BLAST_FURNACE), "category.rei.blasting"),
+                new DefaultCookingCategory(SMELTING, EntryStacks.of(Items.FURNACE), "category.rei.smelting", 200),
+                new DefaultCookingCategory(SMOKING, EntryStacks.of(Items.SMOKER), "category.rei.smoking", 100),
+                new DefaultCookingCategory(BLASTING, EntryStacks.of(Items.BLAST_FURNACE), "category.rei.blasting", 100),
                 new DefaultCampfireCategory(),
                 new DefaultStoneCuttingCategory(),
                 new DefaultFuelCategory(),
@@ -260,16 +259,12 @@ public class DefaultClientPlugin implements REIClientPlugin, BuiltinClientPlugin
         registry.configure(TAG, config -> config.setQuickCraftingEnabledByDefault(false));
         
         registry.registerVisibilityPredicate(category -> {
-            if (category instanceof DefaultTagCategory && Minecraft.getInstance().getSingleplayerServer() == null && !NetworkManager.canServerReceive(TagNodes.REQUEST_TAGS_PACKET_C2S)) {
+            if (category instanceof DefaultTagCategory && Minecraft.getInstance().getSingleplayerServer() == null && !NetworkManager.canServerReceive(TagNodes.REQUEST_TAGS_C2S_PACKET_ID)) {
                 return EventResult.interruptFalse();
             }
             
             return EventResult.pass();
         });
-        
-        for (CraftingRecipeFiller<?> filler : CRAFTING_RECIPE_FILLERS) {
-            filler.registerCategories(registry);
-        }
         
         Set<Item> axes = Sets.newHashSet(), hoes = Sets.newHashSet(), shovels = Sets.newHashSet();
         EntryRegistry.getInstance().getEntryStacks().filter(stack -> stack.getValueType() == ItemStack.class).map(stack -> ((ItemStack) stack.getValue()).getItem()).forEach(item -> {
@@ -285,56 +280,97 @@ public class DefaultClientPlugin implements REIClientPlugin, BuiltinClientPlugin
                 registry.addWorkstations(PATHING, EntryStacks.of(item));
             }
         });
-        for (EntryStack<?> stack : getTag(ResourceLocation.fromNamespaceAndPath("c", "axes"))) {
+        for (EntryStack<?> stack : getTag(Identifier.fromNamespaceAndPath("c", "axes"))) {
             if (axes.add(stack.<ItemStack>castValue().getItem())) {
                 registry.addWorkstations(STRIPPING, stack);
                 registry.addWorkstations(WAX_SCRAPING, stack);
                 registry.addWorkstations(OXIDATION_SCRAPING, stack);
             }
         }
-        for (EntryStack<?> stack : getTag(ResourceLocation.fromNamespaceAndPath("c", "hoes"))) {
+        for (EntryStack<?> stack : getTag(Identifier.fromNamespaceAndPath("c", "hoes"))) {
             if (hoes.add(stack.<ItemStack>castValue().getItem())) registry.addWorkstations(TILLING, stack);
         }
-        for (EntryStack<?> stack : getTag(ResourceLocation.fromNamespaceAndPath("c", "shovels"))) {
+        for (EntryStack<?> stack : getTag(Identifier.fromNamespaceAndPath("c", "shovels"))) {
             if (shovels.add(stack.<ItemStack>castValue().getItem())) registry.addWorkstations(PATHING, stack);
         }
     }
     
-    private static EntryIngredient getTag(ResourceLocation tagId) {
+    private static EntryIngredient getTag(Identifier tagId) {
         return EntryIngredients.ofItemTag(TagKey.create(Registries.ITEM, tagId));
+    }
+
+    private static boolean hasCraftingStation(FurnaceRecipeDisplay display, Item station) {
+        return EntryIngredients.testFuzzy(EntryIngredients.ofSlotDisplay(display.craftingStation()), EntryStacks.of(station));
+    }
+
+    private static ClientsidedCookingDisplay createCookingFallbackDisplay(FurnaceRecipeDisplay display, Optional<RecipeDisplayId> id) {
+        if (hasCraftingStation(display, Items.SMOKER)) {
+            return new ClientsidedCookingDisplay.Smoking(display, id);
+        }
+        if (hasCraftingStation(display, Items.BLAST_FURNACE)) {
+            return new ClientsidedCookingDisplay.Blasting(display, id);
+        }
+        // Mojang can omit or flatten the workstation slot in recipe-book fallback displays on multiplayer.
+        // When that happens, keep the recipe visible by treating it as a normal furnace recipe.
+        return new ClientsidedCookingDisplay.Smelting(display, id);
+    }
+
+    private static boolean canUseFluidEntries() {
+        if (fluidEntriesAvailable != null) {
+            return fluidEntriesAvailable;
+        }
+
+        try {
+            EntryStacks.of(BuiltInRegistries.FLUID.getValue(Identifier.withDefaultNamespace("water")));
+            fluidEntriesAvailable = true;
+        } catch (Throwable throwable) {
+            fluidEntriesAvailable = false;
+            InternalLogger.getInstance().warn("Disabling REI fluid entries because Architectury FluidStack failed to initialize.", throwable);
+        }
+
+        return fluidEntriesAvailable;
     }
     
     @Override
     public void registerDisplays(DisplayRegistry registry) {
         CategoryRegistry.getInstance().add(new DefaultInformationCategory(), new DefaultTagCategory());
         
-        registry.registerRecipeFiller(CraftingRecipe.class, RecipeType.CRAFTING, DefaultCraftingDisplay::of);
-        registry.registerRecipeFiller(SmeltingRecipe.class, RecipeType.SMELTING, DefaultSmeltingDisplay::new);
-        registry.registerRecipeFiller(SmokingRecipe.class, RecipeType.SMOKING, DefaultSmokingDisplay::new);
-        registry.registerRecipeFiller(BlastingRecipe.class, RecipeType.BLASTING, DefaultBlastingDisplay::new);
-        registry.registerRecipeFiller(CampfireCookingRecipe.class, RecipeType.CAMPFIRE_COOKING, DefaultCampfireDisplay::new);
-        registry.registerRecipeFiller(StonecutterRecipe.class, RecipeType.STONECUTTING, DefaultStoneCuttingDisplay::new);
-        registry.registerRecipeFiller(SmithingTransformRecipe.class, RecipeType.SMITHING, DefaultSmithingDisplay::ofTransforming);
-        registry.registerRecipesFiller(SmithingTrimRecipe.class, RecipeType.SMITHING, DefaultSmithingDisplay::fromTrimming);
-        registry.registerFiller(AnvilRecipe.class, DefaultAnvilDisplay::new);
-        registry.registerFiller(BrewingRecipe.class, DefaultBrewingDisplay::new);
-        registry.registerFiller(TagKey.class, tagKey -> {
-            if (tagKey.isFor(Registries.ITEM)) {
-                return DefaultTagDisplay.ofItems(tagKey);
-            } else if (tagKey.isFor(Registries.BLOCK)) {
-                return DefaultTagDisplay.ofItems(tagKey);
-            } else if (tagKey.isFor(Registries.FLUID)) {
-                return DefaultTagDisplay.ofFluids(tagKey);
-            }
-            
-            return null;
-        });
-        for (Map.Entry<Item, Integer> entry : AbstractFurnaceBlockEntity.getFuel().entrySet()) {
-            registry.add(new DefaultFuelDisplay(Collections.singletonList(EntryIngredients.of(entry.getKey())), Collections.emptyList(), entry.getValue()));
-        }
-        for (CraftingRecipeFiller<?> filler : CRAFTING_RECIPE_FILLERS) {
-            filler.registerDisplays(registry);
-        }
+        registry.beginRecipeFiller(ShapedCraftingRecipeDisplay.class)
+                .fill(ClientsidedCraftingDisplay.Shaped::new);
+        registry.beginRecipeFiller(ShapelessCraftingRecipeDisplay.class)
+                .fill(ClientsidedCraftingDisplay.Shapeless::new);
+        registry.beginRecipeFiller(FurnaceRecipeDisplay.class)
+                .filterType(FurnaceRecipeDisplay.TYPE)
+                .fill(DefaultClientPlugin::createCookingFallbackDisplay);
+        registry.beginRecipeFiller(StonecutterRecipeDisplay.class)
+                .filterType(StonecutterRecipeDisplay.TYPE)
+                .fill(ClientsidedStoneCuttingDisplay::new);
+        registry.beginRecipeFiller(SmithingRecipeDisplay.class)
+                .filterType(SmithingRecipeDisplay.TYPE)
+                .fill(ClientsidedSmithingDisplay::new);
+        registry.beginFiller(AnvilRecipe.class)
+                .fill(DefaultAnvilDisplay::new);
+        registry.beginFiller(BrewingRecipe.class)
+                .fill(DefaultBrewingDisplay::new);
+        registry.beginFiller(TagKey.class)
+                .fill(tagKey -> {
+                    if (tagKey.isFor(Registries.ITEM)) {
+                        return DefaultTagDisplay.ofItems(tagKey);
+                    } else if (tagKey.isFor(Registries.BLOCK)) {
+                        return DefaultTagDisplay.ofItems(tagKey);
+                    } else if (tagKey.isFor(Registries.FLUID)) {
+                        if (!canUseFluidEntries()) {
+                            return null;
+                        }
+                        return DefaultTagDisplay.ofFluids(tagKey);
+                    }
+                    
+                    return null;
+                });
+        // TODO: Fuel
+//        for (Map.Entry<Item, Integer> entry : AbstractFurnaceBlockEntity.getFuel().entrySet()) {
+//            registry.add(new DefaultFuelDisplay(Collections.singletonList(EntryIngredients.of(entry.getKey())), Collections.emptyList(), entry.getValue()));
+//        }
         if (ComposterBlock.COMPOSTABLES.isEmpty()) {
             ComposterBlock.bootStrap();
         }
@@ -371,14 +407,19 @@ public class DefaultClientPlugin implements REIClientPlugin, BuiltinClientPlugin
                     Holder<Potion> from = mix.from();
                     Ingredient ingredient = mix.ingredient();
                     Holder<Potion> to = mix.to();
-                    Ingredient base = Ingredient.of(Arrays.stream(container.getItems())
-                            .map(ItemStack::copy)
-                            .peek(stack -> stack.set(DataComponents.POTION_CONTENTS, new PotionContents(from))));
-                    ItemStack output = Arrays.stream(container.getItems())
-                            .map(ItemStack::copy)
-                            .peek(stack -> stack.set(DataComponents.POTION_CONTENTS, new PotionContents(to)))
-                            .findFirst().orElse(ItemStack.EMPTY);
-                    registerBrewingRecipe(base, ingredient, output);
+                    EntryIngredient base = EntryIngredients.ofIngredient(container)
+                            .map(stack -> {
+                                EntryStack<?> copied = stack.copy();
+                                copied.<ItemStack>castValue().set(DataComponents.POTION_CONTENTS, new PotionContents(from));
+                                return copied;
+                            });
+                    EntryIngredient output = EntryIngredients.ofIngredient(container)
+                            .map(stack -> {
+                                EntryStack<?> copied = stack.copy();
+                                copied.<ItemStack>castValue().set(DataComponents.POTION_CONTENTS, new PotionContents(to));
+                                return copied;
+                            });
+                    registerBrewingRecipe(base, EntryIngredients.ofIngredient(ingredient), output);
                     potions.add(from);
                     potions.add(to);
                 }
@@ -390,10 +431,10 @@ public class DefaultClientPlugin implements REIClientPlugin, BuiltinClientPlugin
                     Holder<Item> to = mix.to();
                     ItemStack baseStack = new ItemStack(from);
                     baseStack.set(DataComponents.POTION_CONTENTS, new PotionContents(potion));
-                    Ingredient base = Ingredient.of(baseStack);
+                    EntryIngredient base = EntryIngredients.of(baseStack);
                     ItemStack output = new ItemStack(to);
                     output.set(DataComponents.POTION_CONTENTS, new PotionContents(potion));
-                    registerBrewingRecipe(base, ingredient, output);
+                    registerBrewingRecipe(base, EntryIngredients.ofIngredient(ingredient), EntryIngredients.of(output));
                 }
             }
         } else {
@@ -403,39 +444,30 @@ public class DefaultClientPlugin implements REIClientPlugin, BuiltinClientPlugin
         for (Item item : BuiltInRegistries.ITEM) {
             ItemStack stack = item.getDefaultInstance();
             if (!stack.isDamageableItem()) continue;
-            EntryIngredient repairMaterialBase = null;
-            if (item instanceof TieredItem tieredItem) {
-                Tier tier = tieredItem.getTier();
-                repairMaterialBase = EntryIngredients.ofIngredient(tier.getRepairIngredient());
-            } else if (item instanceof ArmorItem armorItem) {
-                Holder<ArmorMaterial> material = armorItem.getMaterial();
-                repairMaterialBase = EntryIngredients.ofIngredient(material.value().repairIngredient().get());
-            } else if (item instanceof ShieldItem shieldItem) {
-                repairMaterialBase = EntryIngredients.ofItemTag(ItemTags.PLANKS);
-                repairMaterialBase.filter(s -> shieldItem.isValidRepairItem(stack, s.castValue()));
-            } else if (item instanceof ElytraItem elytraItem) {
-                repairMaterialBase = EntryIngredients.of(Items.PHANTOM_MEMBRANE);
-                repairMaterialBase.filter(s -> elytraItem.isValidRepairItem(stack, s.castValue()));
-            }
-            if (repairMaterialBase == null || repairMaterialBase.isEmpty()) continue;
-            for (int[] i = {1}; i[0] <= 4; i[0]++) {
-                ItemStack baseStack = item.getDefaultInstance();
-                int toRepair = i[0] == 4 ? baseStack.getMaxDamage() : baseStack.getMaxDamage() / 4 * i[0];
-                baseStack.setDamageValue(toRepair);
-                EntryIngredient repairMaterial = repairMaterialBase.map(s -> {
-                    EntryStack<?> newStack = s.copy();
-                    newStack.<ItemStack>castValue().setCount(i[0]);
-                    return newStack;
-                });
-                Optional<Pair<ItemStack, Integer>> output = DefaultAnvilDisplay.calculateOutput(baseStack, repairMaterial.get(0).castValue());
-                if (output.isEmpty()) continue;
-                registry.add(new DefaultAnvilDisplay(List.of(EntryIngredients.of(baseStack), repairMaterial),
-                        Collections.singletonList(EntryIngredients.of(output.get().getLeft())), Optional.empty(), OptionalInt.of(output.get().getRight())));
+            if (item.components().has(DataComponents.REPAIRABLE)) {
+                Repairable repairable = item.components().get(DataComponents.REPAIRABLE);
+                EntryIngredient repairMaterialBase = EntryIngredients.ofItemsHolderSet(repairable.items());
+                if (repairMaterialBase.isEmpty()) continue;
+                
+                for (int[] i = {1}; i[0] <= 4; i[0]++) {
+                    ItemStack baseStack = item.getDefaultInstance();
+                    int toRepair = i[0] == 4 ? baseStack.getMaxDamage() : baseStack.getMaxDamage() / 4 * i[0];
+                    baseStack.setDamageValue(toRepair);
+                    EntryIngredient repairMaterial = repairMaterialBase.map(s -> {
+                        EntryStack<?> newStack = s.copy();
+                        newStack.<ItemStack>castValue().setCount(i[0]);
+                        return newStack;
+                    });
+                    Optional<Pair<ItemStack, Integer>> output = DefaultAnvilDisplay.calculateOutput(baseStack, repairMaterial.get(0).castValue());
+                    if (output.isEmpty()) continue;
+                    registry.add(new DefaultAnvilDisplay(List.of(EntryIngredients.of(baseStack), repairMaterial),
+                            Collections.singletonList(EntryIngredients.of(output.get().getLeft())), Optional.empty(), OptionalInt.of(output.get().getRight())));
+                }
             }
         }
-        List<Pair<EnchantmentInstance, ItemStack>> enchantmentBooks = BasicDisplay.registryAccess().registry(Registries.ENCHANTMENT)
+        List<Pair<EnchantmentInstance, ItemStack>> enchantmentBooks = BasicDisplay.registryAccess().lookup(Registries.ENCHANTMENT)
                 .stream()
-                .flatMap(Registry::holders)
+                .flatMap(HolderLookup::listElements)
                 .flatMap(holder -> {
                     if (!holder.isBound()) return Stream.empty();
                     Enchantment enchantment = holder.value();
@@ -448,7 +480,7 @@ public class DefaultClientPlugin implements REIClientPlugin, BuiltinClientPlugin
                     }
                 })
                 .map(instance -> {
-                    return Pair.of(instance, EnchantedBookItem.createForEnchantment(instance));
+                    return Pair.of(instance, EnchantmentHelper.createBook(instance));
                 })
                 .toList();
         EntryRegistry.getInstance().getEntryStacks().forEach(stack -> {
@@ -456,7 +488,7 @@ public class DefaultClientPlugin implements REIClientPlugin, BuiltinClientPlugin
             ItemStack itemStack = stack.castValue();
             if (!itemStack.isEnchantable()) return;
             for (Pair<EnchantmentInstance, ItemStack> pair : enchantmentBooks) {
-                if (!pair.getKey().enchantment.value().canEnchant(itemStack)) continue;
+                if (!pair.getKey().enchantment().value().canEnchant(itemStack)) continue;
                 Optional<Pair<ItemStack, Integer>> output = DefaultAnvilDisplay.calculateOutput(itemStack, pair.getValue());
                 if (output.isEmpty()) continue;
                 registry.add(new DefaultAnvilDisplay(List.of(EntryIngredients.of(itemStack), EntryIngredients.of(pair.getValue())),
@@ -465,7 +497,7 @@ public class DefaultClientPlugin implements REIClientPlugin, BuiltinClientPlugin
         });
         
         for (Registry<?> reg : BuiltInRegistries.REGISTRY) {
-            reg.getTags().forEach(tagPair -> registry.add(tagPair.getFirst()));
+            reg.getTags().forEach(tagPair -> tagPair.unwrap().ifLeft(registry::add));
         }
     }
     
@@ -475,7 +507,8 @@ public class DefaultClientPlugin implements REIClientPlugin, BuiltinClientPlugin
     
     @Override
     public void registerExclusionZones(ExclusionZones zones) {
-        zones.register(EffectRenderingInventoryScreen.class, new DefaultPotionEffectExclusionZones());
+        zones.register(InventoryScreen.class, new DefaultPotionEffectExclusionZones<>());
+        zones.register(CreativeModeInventoryScreen.class, new DefaultPotionEffectExclusionZones<>());
         zones.register(RecipeUpdateListener.class, new DefaultRecipeBookExclusionZones());
     }
     
@@ -533,8 +566,8 @@ public class DefaultClientPlugin implements REIClientPlugin, BuiltinClientPlugin
     }
     
     public static class DummyShovelItem extends ShovelItem {
-        public DummyShovelItem(Tier tier, Properties properties) {
-            super(tier, properties);
+        public DummyShovelItem(ToolMaterial material, float damage, float speed, Properties properties) {
+            super(material, damage, speed, properties);
         }
         
         public static Map<Block, BlockState> getPathBlocksMap() {
@@ -543,8 +576,8 @@ public class DefaultClientPlugin implements REIClientPlugin, BuiltinClientPlugin
     }
     
     public static class DummyAxeItem extends AxeItem {
-        public DummyAxeItem(Tier tier, Properties properties) {
-            super(tier, properties);
+        public DummyAxeItem(ToolMaterial material, float damage, float speed, Properties properties) {
+            super(material, damage, speed, properties);
         }
         
         public static Map<Block, Block> getStrippedBlocksMap() {

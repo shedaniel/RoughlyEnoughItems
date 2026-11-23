@@ -36,7 +36,7 @@ import net.minecraft.core.Registry;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.*;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.ShieldDecorationRecipe;
@@ -52,15 +52,15 @@ public class ShieldDecorationRecipeFiller implements CraftingRecipeFiller<Shield
         Random random = new Random();
         
         for (DyeColor color : colors) {
-            Optional<Item> bannerOptional = BuiltInRegistries.ITEM.getOptional(ResourceLocation.parse(color.getName() + "_banner"));
+            Optional<Item> bannerOptional = BuiltInRegistries.ITEM.getOptional(Identifier.parse(color.getName() + "_banner"));
             if (bannerOptional.isEmpty()) continue;
             out.add(Pair.of(color, new ItemStack(bannerOptional.get())));
             
             for (int i = 0; i < 2; i++) {
                 List<BannerPatternLayers.Layer> layers = new ArrayList<>();
-                Optional<Registry<BannerPattern>> registry = BasicDisplay.registryAccess().registry(Registries.BANNER_PATTERN);
+                Optional<Registry<BannerPattern>> registry = BasicDisplay.registryAccess().lookup(Registries.BANNER_PATTERN);
                 if (registry.isEmpty()) return Collections.emptyList();
-                Holder<BannerPattern>[] allPatterns = registry.get().holders().toArray(Holder[]::new);
+                Holder<BannerPattern>[] allPatterns = registry.get().listElements().toArray(Holder[]::new);
                 for (int j = 0; j < 2; j++) {
                     Holder<BannerPattern> pattern = allPatterns[random.nextInt(allPatterns.length - 1) + 1];
                     layers.add(new BannerPatternLayers.Layer(pattern, colors[random.nextInt(colors.length)]));
@@ -91,13 +91,14 @@ public class ShieldDecorationRecipeFiller implements CraftingRecipeFiller<Shield
         
         EntryIngredient.unifyFocuses(inputs, outputs);
         
-        displays.add(new DefaultCustomShapelessDisplay(recipe,
+        displays.add(new DefaultCustomShapelessDisplay(
                 List.of(inputs, shield),
-                List.of(outputs)));
+                List.of(outputs),
+                Optional.of(recipe.id().identifier())));
         
         return displays;
     }
-    
+
     private static EntryStack<ItemStack> createOutput(DyeColor color, ItemStack banner) {
         ItemStack output = new ItemStack(Items.SHIELD);
         output.set(DataComponents.BANNER_PATTERNS, banner.get(DataComponents.BANNER_PATTERNS));

@@ -25,7 +25,6 @@ package me.shedaniel.rei.impl.client.gui.widget.favorites.panel;
 
 import me.shedaniel.clothconfig2.ClothConfigInitializer;
 import me.shedaniel.clothconfig2.api.LazyResettable;
-import me.shedaniel.clothconfig2.api.ScissorsHandler;
 import me.shedaniel.clothconfig2.api.animator.ProgressValueAnimator;
 import me.shedaniel.clothconfig2.api.animator.ValueAnimator;
 import me.shedaniel.clothconfig2.api.scroll.ScrollingContainer;
@@ -33,14 +32,13 @@ import me.shedaniel.math.Point;
 import me.shedaniel.math.Rectangle;
 import me.shedaniel.rei.api.client.favorites.FavoriteEntry;
 import me.shedaniel.rei.api.client.favorites.FavoriteEntryType;
-import me.shedaniel.rei.api.client.gui.drag.DraggableStack;
 import me.shedaniel.rei.api.client.gui.drag.component.DraggableComponent;
 import me.shedaniel.rei.api.client.gui.widgets.WidgetWithBounds;
 import me.shedaniel.rei.api.common.entry.EntryStack;
 import me.shedaniel.rei.api.common.util.CollectionUtils;
 import me.shedaniel.rei.impl.client.gui.widget.favorites.FavoritesListWidget;
 import me.shedaniel.rei.impl.client.gui.widget.favorites.panel.rows.*;
-import net.minecraft.client.gui.GuiGraphics;
+import me.shedaniel.rei.api.client.gui.compat.GuiGraphics;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import org.jetbrains.annotations.Nullable;
 
@@ -94,16 +92,16 @@ public class FavoritesPanel extends WidgetWithBounds {
         scroller.updatePosition(delta);
         
         if (expendState.value()) {
-            ScissorsHandler.INSTANCE.scissor(innerBounds);
-            graphics.pose().pushPose();
-            graphics.pose().translate(0, -scroller.scrollAmount(), 0);
+            graphics.enableScissor(innerBounds.x, innerBounds.y, innerBounds.getMaxX(), innerBounds.getMaxY());
+            graphics.pose().pushMatrix();
+            graphics.pose().translate(0, (float) -scroller.scrollAmount());
             int y = innerBounds.y;
             for (FavoritesPanelRow row : rows.get()) {
                 row.render(graphics, innerBounds, innerBounds.x, y, innerBounds.width, row.getRowHeight(), mouseX, mouseY + scroller.scrollAmountInt(), delta);
                 y += row.getRowHeight();
             }
-            graphics.pose().popPose();
-            ScissorsHandler.INSTANCE.removeLastScissor();
+            graphics.pose().popMatrix();
+            graphics.disableScissor();
         }
     }
     

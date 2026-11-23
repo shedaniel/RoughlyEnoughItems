@@ -24,20 +24,23 @@
 package me.shedaniel.rei.impl.client.gui.widget.favorites.history;
 
 import com.google.common.collect.Iterables;
+import com.mojang.serialization.DataResult;
 import it.unimi.dsi.fastutil.objects.Reference2ObjectLinkedOpenHashMap;
 import me.shedaniel.math.Rectangle;
 import me.shedaniel.rei.api.client.registry.category.CategoryRegistry;
 import me.shedaniel.rei.api.common.category.CategoryIdentifier;
 import me.shedaniel.rei.api.common.display.Display;
-import me.shedaniel.rei.api.common.display.DisplaySerializerRegistry;
+import me.shedaniel.rei.api.common.display.basic.BasicDisplay;
 import me.shedaniel.rei.api.common.plugins.PluginManager;
 import me.shedaniel.rei.impl.client.config.ConfigManagerImpl;
-import me.shedaniel.rei.impl.client.registry.display.DisplayKey;
-import me.shedaniel.rei.impl.client.registry.display.DisplaysHolder;
 import me.shedaniel.rei.impl.common.InternalLogger;
-import net.minecraft.Util;
+import me.shedaniel.rei.impl.common.registry.displays.DisplayKey;
+import me.shedaniel.rei.impl.common.registry.displays.DisplaysHolder;
+import net.minecraft.util.*;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.nbt.NbtOps;
+import net.minecraft.nbt.Tag;
+import net.minecraft.resources.Identifier;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.*;
@@ -49,10 +52,10 @@ public class DisplayHistoryManager {
     private long lastCheckTime = -1;
     
     @Nullable
-    public Object getPossibleOrigin(DisplaysHolder holder, Display display) {
+    public Object getPossibleOrigin(DisplaysHolder.ByKey holder, Display display) {
         DisplayEntry entry = displayToEntries.get(display);
         if (entry == null) return null;
-        Optional<ResourceLocation> location = display.getDisplayLocation();
+        Optional<Identifier> location = display.getDisplayLocation();
         if (location.isEmpty()) return null;
         Set<Display> displays = holder.getDisplaysByKey(DisplayKey.create(display.getCategoryIdentifier(), location.get()));
         for (Display d : displays) {
@@ -87,17 +90,18 @@ public class DisplayHistoryManager {
         entries.clear();
         displayToEntries.clear();
         for (CompoundTag tag : displayHistory) {
-            String uuid = tag.getString("DisplayHistoryUUID");
+            String uuid = tag.getString("DisplayHistoryUUID").orElseThrow();
             
             DisplayEntry entry = copy.get(uuid);
             if (entry != null) {
                 entries.put(entry.getUuid().toString(), entry);
                 displayToEntries.put(entry.getDisplay(), entry);
-            } else if (tag.getBoolean("DisplayHistoryContains")) {
+            } else if (tag.getBooleanOr("DisplayHistoryContains", false)) {
                 try {
-                    CategoryIdentifier<?> categoryIdentifier = CategoryIdentifier.of(tag.getString("DisplayHistoryCategory"));
+                    CategoryIdentifier<?> categoryIdentifier = CategoryIdentifier.of(tag.getString("DisplayHistoryCategory").orElseThrow());
                     if (CategoryRegistry.getInstance().tryGet(categoryIdentifier).isPresent()) {
-                        Display display = DisplaySerializerRegistry.getInstance().read(categoryIdentifier, tag.getCompound("DisplayHistoryData"));
+                        DataResult<Display> result = Display.codec().parse(BasicDisplay.registryAccess().createSerializationContext(NbtOps.INSTANCE), tag.getCompound("DisplayHistoryData").orElseThrow());
+                        Display display = result.getOrThrow();
                         DisplayEntry newEntry = new DisplayEntry(parent, display, null);
                         newEntry.setUuid(UUID.fromString(uuid));
                         entries.put(newEntry.getUuid().toString(), newEntry);
@@ -114,7 +118,7 @@ public class DisplayHistoryManager {
         this.entries.remove(entry.getUuid().toString());
         this.displayToEntries.remove(entry.getDisplay());
         List<CompoundTag> displayHistory = ConfigManagerImpl.getInstance().getConfig().getDisplayHistory();
-        displayHistory.removeIf(tag -> tag.getString("DisplayHistoryUUID").equals(entry.getUuid().toString()));
+        displayHistory.removeIf(tag -> tag.getString("DisplayHistoryUUID").orElse(null).equals(entry.getUuid().toString()));
         save();
     }
     
@@ -124,7 +128,7 @@ public class DisplayHistoryManager {
         while (iterator.hasNext()) {
             DisplayEntry entry = iterator.next();
             if (entry.getDisplay() == display) {
-                displayHistory.removeIf(tag -> tag.getString("DisplayHistoryUUID").equals(entry.getUuid().toString()));
+                displayHistory.removeIf(tag -> tag.getString("DisplayHistoryUUID").orElse(null).equals(entry.getUuid().toString()));
                 this.displayToEntries.remove(entry.getDisplay());
                 iterator.remove();
             }
@@ -140,7 +144,7 @@ public class DisplayHistoryManager {
         }
         while (entries.size() >= 10) {
             DisplayEntry entry = Iterables.get(entries.values(), entries.size() - 1);
-            displayHistory.removeIf(tag -> tag.getString("DisplayHistoryUUID").equals(entry.getUuid().toString()));
+            displayHistory.removeIf(tag -> tag.getString("DisplayHistoryUUID").orElse(null).equals(entry.getUuid().toString()));
             this.entries.remove(entry.getUuid().toString());
             this.displayToEntries.remove(entry.getDisplay());
         }
@@ -157,17 +161,17 @@ public class DisplayHistoryManager {
     private void save() {
         List<CompoundTag> displayHistory = ConfigManagerImpl.getInstance().getConfig().getDisplayHistory();
         for (CompoundTag compoundTag : displayHistory) {
-            String uuid = compoundTag.getString("DisplayHistoryUUID");
+            String uuid = compoundTag.getString("DisplayHistoryUUID").orElseThrow();
             DisplayEntry entry = entries.get(uuid);
             
             if (entry != null) {
                 compoundTag.putBoolean("DisplayHistoryContains", false);
                 Display display = entry.getDisplay();
-                boolean hasSerializer = DisplaySerializerRegistry.getInstance().hasSerializer(display.getCategoryIdentifier());
                 
-                if (hasSerializer) {
+                if (display.getSerializer() != null) {
                     try {
-                        compoundTag.put("DisplayHistoryData", DisplaySerializerRegistry.getInstance().save(display, new CompoundTag()));
+                        DataResult<Tag> displayTag = Display.codec().encodeStart(BasicDisplay.registryAccess().createSerializationContext(NbtOps.INSTANCE), display);
+                        compoundTag.put("DisplayHistoryData", displayTag.getOrThrow());
                         compoundTag.putBoolean("DisplayHistoryContains", true);
                     } catch (Exception e) {
                         InternalLogger.getInstance().warn("Failed to save display history entry", e);

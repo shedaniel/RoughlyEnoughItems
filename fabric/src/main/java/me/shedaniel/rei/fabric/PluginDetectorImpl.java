@@ -23,28 +23,20 @@
 
 package me.shedaniel.rei.fabric;
 
-import com.google.common.base.Suppliers;
 import dev.architectury.platform.Platform;
 import dev.architectury.utils.Env;
 import me.shedaniel.rei.RoughlyEnoughItemsState;
 import me.shedaniel.rei.api.client.plugins.REIClientPlugin;
 import me.shedaniel.rei.api.common.plugins.*;
-import me.shedaniel.rei.impl.ClientInternals;
 import me.shedaniel.rei.impl.init.PluginDetector;
 import me.shedaniel.rei.impl.init.PrimitivePlatformAdapter;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.fabricmc.loader.api.FabricLoader;
 import net.fabricmc.loader.api.entrypoint.EntrypointContainer;
-import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
-import net.minecraft.world.inventory.tooltip.TooltipComponent;
 import org.apache.commons.lang3.tuple.Pair;
 
-import java.lang.reflect.InvocationTargetException;
-import java.lang.reflect.Method;
 import java.util.*;
-import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
@@ -123,45 +115,22 @@ public class PluginDetectorImpl implements PluginDetector {
         return simpleName;
     }
     
-    @Override
-    public void detectServerPlugins() {
-        loadPlugin(REIServerPlugin.class, ((PluginView<REIServerPlugin>) PluginManager.getServerInstance())::registerPlugin);
-        try {
-            PluginView.getServerInstance().registerPlugin((REIServerPlugin) Class.forName("me.shedaniel.rei.impl.common.compat.FabricFluidAPISupportPlugin").getConstructor().newInstance());
-        } catch (Throwable throwable) {
-            throwable.printStackTrace();
-        }
-    }
-    
     @SuppressWarnings({"RedundantCast", "rawtypes"})
     @Override
     public void detectCommonPlugins() {
-        loadPlugin((Class<? extends REIPlugin<?>>) (Class) REIPlugin.class, ((PluginView<REIPlugin<?>>) PluginManager.getInstance())::registerPlugin);
+        loadPlugin((Class<? extends REICommonPlugin>) (Class) REICommonPlugin.class, PluginManager.getInstance().view()::registerPlugin);
+        try {
+            PluginView.getInstance().registerPlugin((REICommonPlugin) Class.forName("me.shedaniel.rei.impl.common.compat.FabricFluidAPISupportPlugin").getConstructor().newInstance());
+        } catch (Throwable throwable) {
+            throwable.printStackTrace();
+        }
     }
     
     @Environment(EnvType.CLIENT)
     @Override
     public Supplier<Runnable> detectClientPlugins() {
         return () -> () -> {
-            loadPlugin(REIClientPlugin.class, ((PluginView<REIClientPlugin>) PluginManager.getClientInstance())::registerPlugin);
-            Supplier<Method> method = Suppliers.memoize(() -> {
-                String methodName = FabricLoader.getInstance().isDevelopmentEnvironment() ? FabricLoader.getInstance().getMappingResolver().mapMethodName("intermediary", "net.minecraft.class_332", "method_51442", "(Ljava/util/List;Lnet/minecraft/class_5632;)V")
-                        : "method_51442";
-                try {
-                    Method declaredMethod = GuiGraphics.class.getDeclaredMethod(methodName, List.class, TooltipComponent.class);
-                    if (declaredMethod != null) declaredMethod.setAccessible(true);
-                    return declaredMethod;
-                } catch (NoSuchMethodException e) {
-                    throw new RuntimeException(e);
-                }
-            });
-            ClientInternals.attachInstance((BiConsumer<List<ClientTooltipComponent>, TooltipComponent>) (lines, component) -> {
-                try {
-                    method.get().invoke(null, lines, component);
-                } catch (IllegalAccessException | InvocationTargetException e) {
-                    throw new RuntimeException(e);
-                }
-            }, "clientTooltipComponentProvider");
+            loadPlugin(REIClientPlugin.class, PluginManager.getClientInstance().view()::registerPlugin);
         };
     }
 }

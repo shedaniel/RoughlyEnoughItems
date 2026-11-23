@@ -24,16 +24,13 @@
 package me.shedaniel.rei.plugin.client.entry;
 
 import com.google.common.collect.Lists;
-import com.mojang.blaze3d.platform.GlStateManager;
-import com.mojang.blaze3d.platform.Lighting;
-import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.serialization.Codec;
 import dev.architectury.hooks.item.ItemStackHooks;
 import dev.architectury.utils.Env;
 import dev.architectury.utils.EnvExecutor;
 import it.unimi.dsi.fastutil.objects.ReferenceOpenHashSet;
 import it.unimi.dsi.fastutil.objects.ReferenceSet;
 import me.shedaniel.math.Rectangle;
-import me.shedaniel.rei.api.client.entry.renderer.BatchedEntryRenderer;
 import me.shedaniel.rei.api.client.entry.renderer.EntryRenderer;
 import me.shedaniel.rei.api.client.gui.widgets.Tooltip;
 import me.shedaniel.rei.api.client.gui.widgets.TooltipContext;
@@ -50,28 +47,24 @@ import net.fabricmc.api.Environment;
 import net.minecraft.CrashReport;
 import net.minecraft.CrashReportCategory;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.client.renderer.texture.TextureAtlas;
+import me.shedaniel.rei.api.client.gui.compat.GuiGraphics;
 import net.minecraft.client.resources.language.I18n;
-import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.core.component.DataComponentPatch;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.Tag;
+import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.inventory.tooltip.TooltipComponent;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.Nullable;
-import org.joml.Matrix4f;
-import org.joml.Matrix4fStack;
+import org.joml.Matrix3x2f;
 
 import java.util.List;
 import java.util.Optional;
@@ -110,7 +103,7 @@ public class ItemEntryDefinition implements EntryDefinition<ItemStack>, EntrySer
     
     @Override
     @Nullable
-    public ResourceLocation getIdentifier(EntryStack<ItemStack> entry, ItemStack value) {
+    public Identifier getIdentifier(EntryStack<ItemStack> entry, ItemStack value) {
         return BuiltInRegistries.ITEM.getKey(value.getItem());
     }
     
@@ -170,28 +163,18 @@ public class ItemEntryDefinition implements EntryDefinition<ItemStack>, EntrySer
     }
     
     @Override
-    public boolean supportSaving() {
-        return true;
-    }
-    
-    @Override
-    public boolean supportReading() {
-        return true;
-    }
-    
-    @Override
     public boolean acceptsNull() {
         return false;
     }
     
     @Override
-    public CompoundTag save(EntryStack<ItemStack> entry, ItemStack value) {
-        return (CompoundTag) value.save(BasicDisplay.registryAccess());
+    public Codec<ItemStack> codec() {
+        return ItemStack.CODEC;
     }
     
     @Override
-    public ItemStack read(CompoundTag tag) {
-        return ItemStack.parseOptional(BasicDisplay.registryAccess(), tag);
+    public StreamCodec<RegistryFriendlyByteBuf, ItemStack> streamCodec() {
+        return ItemStack.OPTIONAL_STREAM_CODEC;
     }
     
     private static final ReferenceSet<Item> SEARCH_BLACKLISTED = new ReferenceOpenHashSet<>();
@@ -221,7 +204,7 @@ public class ItemEntryDefinition implements EntryDefinition<ItemStack>, EntrySer
     
     @Override
     public Stream<? extends TagKey<?>> getTagsFor(EntryStack<ItemStack> entry, ItemStack value) {
-        Stream<? extends TagKey<?>> tags = value.getTags();
+        Stream<? extends TagKey<?>> tags = value.typeHolder().tags();
         if (value.getItem() instanceof BlockItem blockItem) {
             tags = Stream.concat(tags, blockItem.getBlock().builtInRegistryHolder().tags());
         }
@@ -252,109 +235,23 @@ public class ItemEntryDefinition implements EntryDefinition<ItemStack>, EntrySer
     }
     
     @Environment(EnvType.CLIENT)
-    public class ItemEntryRenderer implements BatchedEntryRenderer<ItemStack, BakedModel> {
+    public class ItemEntryRenderer implements EntryRenderer<ItemStack> {
         private static final float SCALE = 20.0F;
         public static final int ITEM_LIGHT = 0xf000f0;
         
         @Override
-        public BakedModel getExtraData(EntryStack<ItemStack> entry) {
-            Minecraft minecraft = Minecraft.getInstance();
-            return minecraft.getItemRenderer().getModel(entry.getValue(), minecraft.level, minecraft.player, 0);
-        }
-        
-        @Override
         public void render(EntryStack<ItemStack> entry, GuiGraphics graphics, Rectangle bounds, int mouseX, int mouseY, float delta) {
-            BakedModel model = getExtraData(entry);
-            setupGL(entry, model);
             if (!entry.isEmpty()) {
                 ItemStack value = entry.getValue();
-                graphics.pose().pushPose();
-                graphics.pose().translate(bounds.getCenterX(), bounds.getCenterY(), 0);
-                graphics.pose().mulPose(new Matrix4f().scaling(1.0F, -1.0F, 1.0F));
-                graphics.pose().scale(bounds.getWidth(), bounds.getHeight(), (bounds.getWidth() + bounds.getHeight()) / 2.0F);
-                MultiBufferSource.BufferSource immediate = Minecraft.getInstance().renderBuffers().bufferSource();
-                Minecraft.getInstance().getItemRenderer().render(value, ItemDisplayContext.GUI, false, graphics.pose(), immediate,
-                        ITEM_LIGHT, OverlayTexture.NO_OVERLAY, model);
-                immediate.endBatch();
-                graphics.pose().popPose();
+                graphics.pose().pushMatrix();
+                graphics.pose().translate(bounds.x, bounds.y);
+                graphics.pose().scale(bounds.getWidth() / 16f, bounds.getHeight() / 16f);
+                graphics.renderItem(value, 0, 0);
+                if (!value.isEmpty()) {
+                    graphics.renderItemDecorations(Minecraft.getInstance().font, value, 0, 0);
+                }
+                graphics.pose().popMatrix();
             }
-            Matrix4fStack modelViewStack = RenderSystem.getModelViewStack();
-            modelViewStack.pushMatrix();
-            modelViewStack.mul(graphics.pose().last().pose());
-            modelViewStack.translate(bounds.x, bounds.y, 0);
-            modelViewStack.scale(bounds.width / 16f, (bounds.getWidth() + bounds.getHeight()) / 2f / 16f, 1.0F);
-            RenderSystem.applyModelViewMatrix();
-            renderOverlay(new GuiGraphics(Minecraft.getInstance(), graphics.bufferSource()), entry, bounds);
-            modelViewStack.popMatrix();
-            endGL(entry, model);
-            RenderSystem.applyModelViewMatrix();
-        }
-        
-        @Override
-        public int getBatchIdentifier(EntryStack<ItemStack> entry, Rectangle bounds, BakedModel model) {
-            return 1738923 + (model.usesBlockLight() ? 1 : 0);
-        }
-        
-        @Override
-        public void startBatch(EntryStack<ItemStack> entry, BakedModel model, GuiGraphics graphics, float delta) {
-            setupGL(entry, model);
-        }
-        
-        public void setupGL(EntryStack<ItemStack> entry, BakedModel model) {
-            Minecraft.getInstance().getTextureManager().getTexture(TextureAtlas.LOCATION_BLOCKS).setFilter(false, false);
-            RenderSystem.setShaderTexture(0, TextureAtlas.LOCATION_BLOCKS);
-            RenderSystem.enableBlend();
-            RenderSystem.blendFunc(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA);
-            RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
-            boolean sideLit = model.usesBlockLight();
-            if (!sideLit) Lighting.setupForFlatItems();
-        }
-        
-        @Override
-        public void renderBase(EntryStack<ItemStack> entry, BakedModel model, GuiGraphics graphics, MultiBufferSource.BufferSource immediate, Rectangle bounds, int mouseX, int mouseY, float delta) {
-            if (!entry.isEmpty()) {
-                ItemStack value = entry.getValue();
-                graphics.pose().pushPose();
-                graphics.pose().translate(bounds.getCenterX(), bounds.getCenterY(), 0);
-                graphics.pose().scale(bounds.getWidth(), (bounds.getWidth() + bounds.getHeight()) / -2f, (bounds.getWidth() + bounds.getHeight()) / 2f);
-                Minecraft.getInstance().getItemRenderer().render(value, ItemDisplayContext.GUI, false, graphics.pose(), immediate,
-                        ITEM_LIGHT, OverlayTexture.NO_OVERLAY, model);
-                graphics.pose().popPose();
-            }
-        }
-        
-        @Override
-        public void afterBase(EntryStack<ItemStack> entry, BakedModel model, GuiGraphics graphics, float delta) {
-            endGL(entry, model);
-        }
-        
-        @Override
-        public void renderOverlay(EntryStack<ItemStack> entry, BakedModel model, GuiGraphics graphics, MultiBufferSource.BufferSource immediate, Rectangle bounds, int mouseX, int mouseY, float delta) {
-            Matrix4fStack modelViewStack = RenderSystem.getModelViewStack();
-            modelViewStack.pushMatrix();
-            modelViewStack.mul(graphics.pose().last().pose());
-            modelViewStack.translate(bounds.x, bounds.y, 0);
-            modelViewStack.scale(bounds.width / 16f, (bounds.getWidth() + bounds.getHeight()) / 2f / 16f, 1.0F);
-            RenderSystem.applyModelViewMatrix();
-            renderOverlay(new GuiGraphics(Minecraft.getInstance(), graphics.bufferSource()), entry, bounds);
-            modelViewStack.popMatrix();
-            RenderSystem.applyModelViewMatrix();
-        }
-        
-        public void renderOverlay(GuiGraphics graphics, EntryStack<ItemStack> entry, Rectangle bounds) {
-            if (!entry.isEmpty()) {
-                graphics.renderItemDecorations(Minecraft.getInstance().font, entry.getValue(), 0, 0, null);
-            }
-        }
-        
-        @Override
-        public void endBatch(EntryStack<ItemStack> entry, BakedModel model, GuiGraphics graphics, float delta) {
-        }
-        
-        public void endGL(EntryStack<ItemStack> entry, BakedModel model) {
-            RenderSystem.enableDepthTest();
-            boolean sideLit = model.usesBlockLight();
-            if (!sideLit) Lighting.setupFor3DItems();
         }
         
         @Override
@@ -372,7 +269,7 @@ public class ItemEntryDefinition implements EntryDefinition<ItemStack>, EntrySer
             for (int i = 1; i < components.size(); i++) {
                 tooltip.add(components.get(i));
             }
-            return tooltip;
+            return tooltip.withTooltipStyle(entry.getValue().get(DataComponents.TOOLTIP_STYLE));
         }
     }
 }

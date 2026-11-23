@@ -24,8 +24,6 @@
 package me.shedaniel.rei.impl.client.gui.modules.entries;
 
 import com.google.common.base.MoreObjects;
-import com.google.common.collect.Lists;
-import me.shedaniel.clothconfig2.api.ScissorsHandler;
 import me.shedaniel.math.FloatingRectangle;
 import me.shedaniel.math.Point;
 import me.shedaniel.math.Rectangle;
@@ -34,8 +32,9 @@ import me.shedaniel.rei.impl.client.gui.InternalTextures;
 import me.shedaniel.rei.impl.client.gui.modules.AbstractMenuEntry;
 import me.shedaniel.rei.impl.client.gui.modules.Menu;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import me.shedaniel.rei.api.client.gui.compat.GuiGraphics;
 import net.minecraft.client.gui.components.events.GuiEventListener;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 
 import java.util.Collections;
@@ -99,8 +98,8 @@ public class SubMenuEntry extends AbstractMenuEntry {
                 
                 Rectangle menuStart = new Rectangle(parent.getBounds().x, getY(), parent.getBounds().width, getEntryHeight());
                 
-                int fullWidth = Minecraft.getInstance().screen.width;
-                int fullHeight = Minecraft.getInstance().screen.height;
+                int fullWidth = Minecraft.getInstance().gui.screen().width;
+                int fullHeight = Minecraft.getInstance().gui.screen().height;
                 boolean facingRight = parent.facingRight;
                 int menuWidth = menu.getMaxEntryWidth() + 2 + (menu.hasScrollBar() ? 6 : 0);
                 if (facingRight && fullWidth - menuStart.getMaxX() < menuWidth + 10) {
@@ -119,19 +118,14 @@ public class SubMenuEntry extends AbstractMenuEntry {
                     menu.bounds.setAs(new FloatingRectangle(facingRight ? createBounds.x : createBounds.getMaxX(), facingDownwards ? createBounds.y : createBounds.getMaxY(), 0.1, 0.1));
                 }
                 
-                List<Rectangle> areas = Lists.newArrayList(ScissorsHandler.INSTANCE.getScissorsAreas());
-                ScissorsHandler.INSTANCE.clearScissors();
-                menu.render(graphics, mouseX, mouseY, delta);
-                for (Rectangle area : areas) {
-                    ScissorsHandler.INSTANCE.scissor(area);
-                }
+                graphics.withFreshScissorStack(() -> menu.render(graphics, mouseX, mouseY, delta));
             }
         } else {
             this.childMenu = null;
         }
-        graphics.drawString(font, text, getX() + 2, getY() + 2, isSelected() ? 16777215 : 8947848, false);
+        graphics.drawString(font, text, getX() + 2, getY() + 2, isSelected() ? 0xFFFFFFFF : 0xFF888888, false);
         if (!entries.isEmpty()) {
-            graphics.blit(InternalTextures.CHEST_GUI_TEXTURE, getX() + getWidth() - 15, getY() - 2, 0, 28, 18, 18);
+            graphics.blit(RenderPipelines.GUI_TEXTURED, InternalTextures.CHEST_GUI_TEXTURE, getX() + getWidth() - 15, getY() - 2, 0, 28, 18, 18, 256, 256);
         }
     }
     

@@ -25,21 +25,24 @@ package me.shedaniel.rei.api.common.util;
 
 import com.google.common.collect.ImmutableList;
 import dev.architectury.fluid.FluidStack;
+import me.shedaniel.rei.api.common.display.basic.BasicDisplay;
 import me.shedaniel.rei.api.common.entry.EntryIngredient;
 import me.shedaniel.rei.api.common.entry.EntryStack;
 import me.shedaniel.rei.api.common.entry.type.EntryDefinition;
 import me.shedaniel.rei.api.common.entry.type.EntryType;
 import me.shedaniel.rei.api.common.entry.type.VanillaEntryTypes;
+import me.shedaniel.rei.impl.Internals;
+import me.shedaniel.rei.impl.common.InternalLogger;
 import net.minecraft.core.Holder;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.core.HolderSet;
-import net.minecraft.core.Registry;
-import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.nbt.ListTag;
-import net.minecraft.nbt.Tag;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.tags.TagKey;
+import net.minecraft.util.context.ContextMap;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.item.crafting.display.SlotDisplay;
 import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.material.Fluid;
 
@@ -50,7 +53,8 @@ import java.util.List;
 import java.util.function.Function;
 
 public final class EntryIngredients {
-    private EntryIngredients() {}
+    private EntryIngredients() {
+    }
     
     public static EntryIngredient of(ItemLike stack) {
         return EntryIngredient.of(EntryStacks.of(stack));
@@ -63,6 +67,10 @@ public final class EntryIngredients {
     public static EntryIngredient of(ItemStack stack) {
         return EntryIngredient.of(EntryStacks.of(stack));
     }
+
+    public static EntryIngredient of(ItemStackTemplate stack) {
+        return EntryIngredient.of(EntryStacks.of(stack.create()));
+    }
     
     public static EntryIngredient of(Fluid fluid) {
         return EntryIngredient.of(EntryStacks.of(fluid));
@@ -74,6 +82,22 @@ public final class EntryIngredients {
     
     public static EntryIngredient of(FluidStack stack) {
         return EntryIngredient.of(EntryStacks.of(stack));
+    }
+    
+    public static EntryIngredient ofFluidHolder(Holder<Fluid> fluid) {
+        return EntryIngredient.of(EntryStacks.ofFluidHolder(fluid));
+    }
+    
+    public static EntryIngredient ofFluidHolder(Holder<Fluid> fluid, long amount) {
+        return EntryIngredient.of(EntryStacks.ofFluidHolder(fluid, amount));
+    }
+    
+    public static EntryIngredient ofItemHolder(Holder<? extends ItemLike> item) {
+        return EntryIngredient.of(EntryStacks.ofItemHolder(item));
+    }
+    
+    public static EntryIngredient ofItemHolder(Holder<? extends ItemLike> item, int amount) {
+        return EntryIngredient.of(EntryStacks.ofItemHolder(item, amount));
     }
     
     public static <T> EntryIngredient of(EntryType<T> type, Collection<T> values) {
@@ -90,63 +114,28 @@ public final class EntryIngredients {
         return result.build();
     }
     
-    public static EntryIngredient ofItems(Collection<ItemLike> stacks) {
-        return ofItems(stacks, 1);
-    }
-    
-    public static EntryIngredient ofItems(Collection<ItemLike> stacks, int amount) {
-        if (stacks.size() == 0) return EntryIngredient.empty();
-        if (stacks.size() == 1) return EntryIngredient.of(EntryStacks.of(stacks.iterator().next(), amount));
-        EntryIngredient.Builder result = EntryIngredient.builder(stacks.size());
-        for (ItemLike stack : stacks) {
-            result.add(EntryStacks.of(stack, amount));
-        }
-        return result.build();
-    }
-    
-    public static EntryIngredient ofItemStacks(Collection<ItemStack> stacks) {
-        return of(VanillaEntryTypes.ITEM, stacks);
-    }
-    
-    public static EntryIngredient ofIngredient(Ingredient ingredient) {
-        if (ingredient.isEmpty()) return EntryIngredient.empty();
-        ItemStack[] matchingStacks = ingredient.getItems();
-        if (matchingStacks.length == 0) return EntryIngredient.empty();
-        if (matchingStacks.length == 1) return EntryIngredient.of(EntryStacks.of(matchingStacks[0]));
-        EntryIngredient.Builder result = EntryIngredient.builder(matchingStacks.length);
-        for (ItemStack matchingStack : matchingStacks) {
-            if (!matchingStack.isEmpty()) {
-                result.add(EntryStacks.of(matchingStack));
+    public static <T> EntryIngredient from(Iterable<T> stacks, Function<T, ? extends EntryStack<?>> function) {
+        if (stacks instanceof Collection<T> collection) {
+            return from(collection, collection.size(), function);
+        } else {
+            if (!stacks.iterator().hasNext()) return EntryIngredient.empty();
+            EntryIngredient.Builder result = EntryIngredient.builder();
+            for (T t : stacks) {
+                EntryStack<?> stack = function.apply(t);
+                if (!stack.isEmpty()) {
+                    result.add(stack);
+                }
             }
+            return result.build();
         }
-        return result.build();
     }
     
-    public static List<EntryIngredient> ofIngredients(List<Ingredient> ingredients) {
-        if (ingredients.size() == 0) return Collections.emptyList();
-        if (ingredients.size() == 1) {
-            Ingredient ingredient = ingredients.get(0);
-            if (ingredient.isEmpty()) return Collections.emptyList();
-            return Collections.singletonList(ofIngredient(ingredient));
-        }
-        boolean emptyFlag = true;
-        List<EntryIngredient> result = new ArrayList<>(ingredients.size());
-        for (int i = ingredients.size() - 1; i >= 0; i--) {
-            Ingredient ingredient = ingredients.get(i);
-            if (emptyFlag && ingredient.isEmpty()) continue;
-            result.add(0, ofIngredient(ingredient));
-            emptyFlag = false;
-        }
-        return ImmutableList.copyOf(result);
-    }
-    
-    public static <S, T> EntryIngredient ofTag(TagKey<S> tagKey, Function<Holder<S>, EntryStack<T>> mapper) {
-        Registry<S> registry = ((Registry<Registry<S>>) BuiltInRegistries.REGISTRY).get((ResourceKey<Registry<S>>) tagKey.registry());
-        HolderSet.Named<S> holders = registry.getTag(tagKey).orElse(null);
-        if (holders == null) return EntryIngredient.empty();
-        EntryIngredient.Builder result = EntryIngredient.builder(holders.size());
-        for (Holder<S> holder : holders) {
-            EntryStack<T> stack = mapper.apply(holder);
+    public static <T> EntryIngredient from(Iterable<T> stacks, int size, Function<T, ? extends EntryStack<?>> function) {
+        if (size == 0) return EntryIngredient.empty();
+        if (size == 1) return EntryIngredient.of(function.apply(stacks.iterator().next()));
+        EntryIngredient.Builder result = EntryIngredient.builder(size);
+        for (T t : stacks) {
+            EntryStack<?> stack = function.apply(t);
             if (!stack.isEmpty()) {
                 result.add(stack);
             }
@@ -154,29 +143,120 @@ public final class EntryIngredients {
         return result.build();
     }
     
-    public static <S, T> List<EntryIngredient> ofTags(Iterable<TagKey<S>> tagKeys, Function<Holder<S>, EntryStack<T>> mapper) {
-        if (tagKeys instanceof Collection collection && collection.isEmpty()) return Collections.emptyList();
+    public static EntryIngredient ofItems(Collection<ItemLike> stacks) {
+        return ofItems(stacks, 1);
+    }
+    
+    public static EntryIngredient ofItems(Collection<ItemLike> stacks, int amount) {
+        return from(stacks, stack -> EntryStacks.of(stack, amount));
+    }
+    
+    public static EntryIngredient ofItemStacks(Collection<ItemStack> stacks) {
+        return of(VanillaEntryTypes.ITEM, stacks);
+    }
+    
+    public static EntryIngredient ofIngredient(Ingredient ingredient) {
+        return Internals.toEntryIngredient(ingredient);
+    }
+    
+    public static List<EntryIngredient> ofIngredients(List<Ingredient> ingredients) {
+        if (ingredients.size() == 0) return Collections.emptyList();
+        if (ingredients.size() == 1) {
+            Ingredient ingredient = ingredients.get(0);
+            EntryIngredient entryIngredient = ofIngredient(ingredient);
+            if (entryIngredient.isEmpty()) return List.of();
+            return List.of(entryIngredient);
+        }
+        boolean emptyFlag = true;
+        List<EntryIngredient> result = new ArrayList<>(ingredients.size());
+        for (int i = ingredients.size() - 1; i >= 0; i--) {
+            Ingredient ingredient = ingredients.get(i);
+            EntryIngredient entryIngredient = ofIngredient(ingredient);
+            if (emptyFlag && entryIngredient.isEmpty()) continue;
+            result.add(0, entryIngredient);
+            emptyFlag = false;
+        }
+        return ImmutableList.copyOf(result);
+    }
+    
+    public static <S, T> EntryIngredient ofTag(HolderGetter.Provider provider, TagKey<S> tagKey, Function<Holder<S>, EntryStack<T>> mapper) {
+        HolderGetter<S> getter = provider.lookupOrThrow(tagKey.registry());
+        HolderSet.Named<S> holders = getter.get(tagKey).orElse(null);
+        if (holders == null) return EntryIngredient.empty();
+        return EntryIngredients.from(holders, holders.size(), mapper);
+    }
+    
+    public static <S, T> List<EntryIngredient> ofTags(HolderGetter.Provider provider, Iterable<TagKey<S>> tagKeys, Function<Holder<S>, EntryStack<T>> mapper) {
+        if (tagKeys instanceof Collection<?> collection && collection.isEmpty()) return Collections.emptyList();
         ImmutableList.Builder<EntryIngredient> ingredients = ImmutableList.builder();
         for (TagKey<S> tagKey : tagKeys) {
-            ingredients.add(ofTag(tagKey, mapper));
+            ingredients.add(ofTag(provider, tagKey, mapper));
         }
         return ingredients.build();
     }
     
     public static <T extends ItemLike> EntryIngredient ofItemTag(TagKey<T> tagKey) {
-        return ofTag(tagKey, holder -> EntryStacks.of(holder.value()));
+        return ofTag(BasicDisplay.registryAccess(), tagKey, EntryStacks::ofItemHolder);
     }
     
     public static EntryIngredient ofFluidTag(TagKey<Fluid> tagKey) {
-        return ofTag(tagKey, holder -> EntryStacks.of(holder.value()));
+        return ofTag(BasicDisplay.registryAccess(), tagKey, EntryStacks::ofFluidHolder);
     }
     
     public static <T extends ItemLike> List<EntryIngredient> ofItemTags(Iterable<TagKey<T>> tagKey) {
-        return ofTags(tagKey, holder -> EntryStacks.of(holder.value()));
+        return ofTags(BasicDisplay.registryAccess(), tagKey, EntryStacks::ofItemHolder);
     }
     
     public static List<EntryIngredient> ofFluidTags(Iterable<TagKey<Fluid>> tagKey) {
-        return ofTags(tagKey, holder -> EntryStacks.of(holder.value()));
+        return ofTags(BasicDisplay.registryAccess(), tagKey, EntryStacks::ofFluidHolder);
+    }
+    
+    public static EntryIngredient ofItemsHolderSet(HolderSet<Item> stacks) {
+        return stacks.unwrap().map(EntryIngredients::ofItemTag, holders -> from(holders, EntryStacks::ofItemHolder));
+    }
+    
+    public static EntryIngredient ofFluidHolderSet(HolderSet<Fluid> stacks) {
+        return stacks.unwrap().map(EntryIngredients::ofFluidTag, holders -> from(holders, EntryStacks::ofFluidHolder));
+    }
+    
+    public static EntryIngredient ofSlotDisplay(SlotDisplay slot) {
+        return switch (slot) {
+            case SlotDisplay.Empty $ -> EntryIngredient.empty();
+            case SlotDisplay.ItemSlotDisplay s -> ofItemHolder(s.item());
+            case SlotDisplay.ItemStackSlotDisplay s -> of(s.stack());
+            case SlotDisplay.TagSlotDisplay s -> ofItemTag(s.tag());
+            case SlotDisplay.Composite s -> {
+                EntryIngredient.Builder builder = EntryIngredient.builder();
+                for (SlotDisplay slotDisplay : s.contents()) {
+                    builder.addAll(ofSlotDisplay(slotDisplay));
+                }
+                yield builder.build();
+            }
+            case SlotDisplay.AnyFuel s -> resolveSlotDisplay(s);
+            default -> resolveSlotDisplay(slot);
+        };
+    }
+
+    public static ContextMap slotDisplayContext() {
+        return Internals.getSlotDisplayContext();
+    }
+
+    private static EntryIngredient resolveSlotDisplay(SlotDisplay slot) {
+        try {
+            return ofItemStacks(slot.resolveForStacks(slotDisplayContext()));
+        } catch (Exception e) {
+            InternalLogger.getInstance().warn("Failed to resolve slot display: " + slot, e);
+            return EntryIngredient.empty();
+        }
+    }
+    
+    public static List<EntryIngredient> ofSlotDisplays(Iterable<SlotDisplay> slots) {
+        if (slots instanceof Collection<?> collection && collection.isEmpty()) return Collections.emptyList();
+        ImmutableList.Builder<EntryIngredient> ingredients = ImmutableList.builder();
+        for (SlotDisplay slot : slots) {
+            ingredients.add(ofSlotDisplay(slot));
+        }
+        return ingredients.build();
     }
     
     public static <T> boolean testFuzzy(EntryIngredient ingredient, EntryStack<T> stack) {
@@ -187,24 +267,5 @@ public final class EntryIngredients {
         }
         
         return false;
-    }
-    
-    public static ListTag save(List<EntryIngredient> ingredients) {
-        ListTag listTag = new ListTag();
-        for (EntryIngredient ingredient : ingredients) {
-            listTag.add(ingredient.saveIngredient());
-        }
-        return listTag;
-    }
-    
-    public static List<EntryIngredient> read(ListTag listTag) {
-        if (listTag.isEmpty()) {
-            return Collections.emptyList();
-        }
-        ImmutableList.Builder<EntryIngredient> ingredients = ImmutableList.builder();
-        for (Tag tag : listTag) {
-            ingredients.add(EntryIngredient.read((ListTag) tag));
-        }
-        return ingredients.build();
     }
 }
