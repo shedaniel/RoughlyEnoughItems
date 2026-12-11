@@ -28,6 +28,7 @@ import com.mojang.blaze3d.platform.Window;
 import me.shedaniel.math.Point;
 import me.shedaniel.math.Rectangle;
 import me.shedaniel.math.impl.PointHelper;
+import me.shedaniel.rei.RoughlyEnoughItemsCoreClient;
 import me.shedaniel.rei.api.client.REIRuntime;
 import me.shedaniel.rei.api.client.config.ConfigManager;
 import me.shedaniel.rei.api.client.config.ConfigObject;
@@ -374,6 +375,12 @@ public abstract class ScreenOverlayImpl extends ScreenOverlay {
     @Override
     public boolean keyPressed(KeyEvent event) {
         if (!hasSpace()) return false;
+        // While a vanilla text field (e.g. the creative inventory search box,
+        // which bypasses Screen#setFocused) is focused, keys such as R/U/O
+        // are text input, not REI keybinds. See #58.
+        if ((REIRuntimeImpl.getSearchField() == null || !REIRuntimeImpl.getSearchField().isFocused())
+                && RoughlyEnoughItemsCoreClient.isVanillaTextFieldFocused(Minecraft.getInstance().gui.screen()))
+            return false;
         if (REIRuntime.getInstance().isOverlayVisible()) {
             if (event.isEscape() && choosePageWidget != null) {
                 choosePageWidget = null;

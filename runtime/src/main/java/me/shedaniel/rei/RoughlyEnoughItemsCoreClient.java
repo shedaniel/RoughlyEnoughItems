@@ -106,13 +106,10 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.util.context.ContextMap;
 import net.minecraft.world.item.crafting.display.SlotDisplayContext;
-import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.ImageButton;
-import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.inventory.CraftingScreen;
-import net.minecraft.client.gui.screens.recipebook.RecipeBookComponent;
 import net.minecraft.client.resources.language.I18n;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.nbt.CompoundTag;
@@ -445,12 +442,8 @@ public class RoughlyEnoughItemsCoreClient {
         ClientScreenInputEvent.CHAR_TYPED_PRE.register((minecraftClient, screen, event) -> {
             if (shouldReturn(screen) || screen instanceof DisplayScreen)
                 return EventResult.pass();
-            if (!REIRuntimeImpl.getSearchField().isFocused()) {
-                GuiEventListener focused = screen.getFocused();
-                if (focused != null) {
-                    if (focused instanceof EditBox editBox && editBox.isFocused()) return EventResult.pass();
-                    if (focused instanceof RecipeBookComponent book && book.searchBox != null && book.searchBox.isFocused()) return EventResult.pass();
-                }
+            if (!REIRuntimeImpl.getSearchField().isFocused() && VanillaTextFieldFocus.isVanillaTextFieldFocused(screen)) {
+                return EventResult.pass();
             }
             resetFocused(screen);
             if (getOverlay().charTyped(event)
@@ -476,12 +469,8 @@ public class RoughlyEnoughItemsCoreClient {
                     return EventResult.interruptFalse();
                 }
             }
-            if (!REIRuntimeImpl.getSearchField().isFocused()) {
-                GuiEventListener focused = screen.getFocused();
-                if (focused != null) {
-                    if (focused instanceof EditBox editBox && editBox.isFocused()) return EventResult.pass();
-                    if (focused instanceof RecipeBookComponent book && book.searchBox != null && book.searchBox.isFocused()) return EventResult.pass();
-                }
+            if (!REIRuntimeImpl.getSearchField().isFocused() && VanillaTextFieldFocus.isVanillaTextFieldFocused(screen)) {
+                return EventResult.pass();
             }
             resetFocused(screen);
             if (getOverlay().keyPressed(event)
@@ -492,12 +481,8 @@ public class RoughlyEnoughItemsCoreClient {
         ClientScreenInputEvent.KEY_RELEASED_PRE.register((minecraftClient, screen, event) -> {
             if (shouldReturn(screen) || screen instanceof DisplayScreen)
                 return EventResult.pass();
-            if (!REIRuntimeImpl.getSearchField().isFocused()) {
-                GuiEventListener focused = screen.getFocused();
-                if (focused != null) {
-                    if (focused instanceof EditBox editBox && editBox.isFocused()) return EventResult.pass();
-                    if (focused instanceof RecipeBookComponent book && book.searchBox != null && book.searchBox.isFocused()) return EventResult.pass();
-                }
+            if (!REIRuntimeImpl.getSearchField().isFocused() && VanillaTextFieldFocus.isVanillaTextFieldFocused(screen)) {
+                return EventResult.pass();
             }
             resetFocused(screen);
             if (getOverlay().keyReleased(event)
@@ -513,7 +498,7 @@ public class RoughlyEnoughItemsCoreClient {
         }
         return true;
     }
-    
+
     @ApiStatus.Internal
     public static void reloadPlugins(MutableLong lastReload, @Nullable ReloadStage start) {
         reloadPlugins(lastReload, start, null);
