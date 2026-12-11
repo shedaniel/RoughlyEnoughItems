@@ -560,11 +560,11 @@ public class EntryWidget extends Slot implements DraggableStackProviderWidget {
     
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
-        if (containsMouse(event.x(), event.y())) {
+        if (containsMouse(event.x(), event.y()) && !getCurrentEntry().isEmpty()) {
             this.wasClicked = true;
             return true;
         }
-        
+
         return super.mouseClicked(event, doubleClick);
     }
     
