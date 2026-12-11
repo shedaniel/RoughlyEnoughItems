@@ -271,7 +271,7 @@
   "config.rei.options.appearance.reduced_motion": "Reduced Motion",
   "config.rei.options.appearance.reduced_motion.desc": "Disables animation for transitions, menus, hover states, to minimize discomfort caused by vestibular motion triggers.",
   "config.rei.options.appearance.recipe_lookup_style": "Recipe Lookup Style",
-  "config.rei.options.appearance.recipe_lookup_style.desc": "The style of how recipes are displayed. Classic is the default look, while Composite is for the more informative, villger-like look.",
+  "config.rei.options.appearance.recipe_lookup_style.desc": "The style of how recipes are displayed. Classic is the default look, while Composite is for the more informative, villager-like look.",
   "config.rei.value.appearance.recipe_lookup_style.original": "Classic",
   "config.rei.value.appearance.recipe_lookup_style.composite": "Composite",
   "config.rei.options.groups.appearance.tooltips": "Tooltips",
