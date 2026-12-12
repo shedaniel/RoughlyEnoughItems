@@ -213,7 +213,7 @@ public class FluidEntryDefinition implements EntryDefinition<FluidStack>, EntryS
             if (stack.isEmpty()) return;
             TextureAtlasSprite sprite = ClientFluidStackHooks.getStillTexture(stack);
             if (sprite == null) {
-                // The Fabric architectury hook only resolves fluids carrying architectury fluid attributes (modded fluids);
+                // The architectury hook only resolves fluids carrying architectury fluid attributes (modded fluids);
                 // fall back to the baked vanilla fluid models, which resolve vanilla fluids on every loader
                 sprite = Minecraft.getInstance().getModelManager()
                         .getFluidStateModelSet()
