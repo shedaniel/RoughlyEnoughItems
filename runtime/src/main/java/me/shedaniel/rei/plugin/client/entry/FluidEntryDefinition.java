@@ -23,7 +23,6 @@
 
 package me.shedaniel.rei.plugin.client.entry;
 
-import com.google.common.base.Suppliers;
 import com.google.common.collect.Lists;
 import com.mojang.serialization.Codec;
 import dev.architectury.fluid.FluidStack;
@@ -51,8 +50,7 @@ import net.minecraft.CrashReport;
 import net.minecraft.CrashReportCategory;
 import net.minecraft.client.Minecraft;
 import me.shedaniel.rei.api.client.gui.compat.GuiGraphics;
-import net.minecraft.client.renderer.texture.MissingTextureAtlasSprite;
-import net.minecraft.client.renderer.texture.TextureAtlas;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.language.I18n;
 import net.minecraft.core.component.DataComponentPatch;
@@ -64,6 +62,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagKey;
+import net.minecraft.util.Mth;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.material.FlowingFluid;
@@ -71,7 +70,6 @@ import net.minecraft.world.level.material.Fluid;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
-import java.util.function.Supplier;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -209,34 +207,26 @@ public class FluidEntryDefinition implements EntryDefinition<FluidStack>, EntryS
     
     @Environment(EnvType.CLIENT)
     public static class FluidEntryRenderer implements EntryRenderer<FluidStack> {
-        private static final Supplier<TextureAtlasSprite> MISSING_SPRITE = Suppliers.memoize(() -> {
-//            TextureAtlas atlas = Minecraft.getInstance().getModelManager().getAtlas(TextureAtlas.LOCATION_BLOCKS);
-//            return atlas.getSprite(MissingTextureAtlasSprite.getLocation());
-            return null;
-        });
-        
-        private TextureAtlasSprite missingTexture() {
-            return MISSING_SPRITE.get();
-        }
-        
         @Override
         public void render(EntryStack<FluidStack> entry, GuiGraphics graphics, Rectangle bounds, int mouseX, int mouseY, float delta) {
             FluidStack stack = entry.getValue();
             if (stack.isEmpty()) return;
             TextureAtlasSprite sprite = ClientFluidStackHooks.getStillTexture(stack);
+            if (sprite == null) {
+                // The architectury hook only resolves fluids carrying architectury fluid attributes (modded fluids);
+                // fall back to the baked vanilla fluid models, which resolve vanilla fluids on every loader
+                sprite = Minecraft.getInstance().getModelManager()
+                        .getFluidStateModelSet()
+                        .get(stack.getFluid().defaultFluidState())
+                        .stillMaterial()
+                        .sprite();
+            }
             if (sprite == null) return;
             int color = ClientFluidStackHooks.getColor(stack);
-            
-            /*SpriteRenderer.beginPass()
-                    .setup(immediate, RenderType.solid())
-                    .sprite(sprite)
-                    .color(color)
-                    .light(0x00f000f0)
-                    .overlay(OverlayTexture.NO_OVERLAY)
-                    .alpha(0xff)
-                    .normal(graphics.pose(), 0, 0, 0)
-                    .position(graphics.pose(), bounds.x, bounds.getMaxY() - bounds.height * Mth.clamp(entry.get(EntryStack.Settings.FLUID_RENDER_RATIO), 0, 1), bounds.getMaxX(), bounds.getMaxY(), 0)
-                    .next(TextureAtlas.LOCATION_BLOCKS);*/
+            float ratio = Mth.clamp(entry.get(EntryStack.Settings.FLUID_RENDER_RATIO), 0.0F, 1.0F);
+            int height = Math.round(bounds.height * ratio);
+            if (height <= 0) return;
+            graphics.blitSprite(RenderPipelines.GUI_TEXTURED, sprite, bounds.x, bounds.getMaxY() - height, bounds.width, height, color);
         }
         
         @Override
