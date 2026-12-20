@@ -1,6 +1,6 @@
 plugins {
     id("architectury-plugin") version("3.5-SNAPSHOT")
-    id("dev.architectury.loom-no-remap") version("1.14-SNAPSHOT") apply false
+    id("dev.architectury.loom-no-remap") version("1.17-SNAPSHOT") apply false
     id("me.shedaniel.unified-publishing") version("0.1.+")
     id("maven-publish")
 }

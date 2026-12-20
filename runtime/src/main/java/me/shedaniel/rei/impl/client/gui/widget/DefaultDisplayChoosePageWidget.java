@@ -148,7 +148,7 @@ public class DefaultDisplayChoosePageWidget extends DraggableWidget {
         textFieldWidget.setText(String.valueOf(currentPage + 1));
         widgets.add(btnDone = Widgets.createButton(new Rectangle(bounds.x + bounds.width - 45, bounds.y + bounds.height + 3, 40, 20), Component.translatable("gui.done"))
                 .onClick(button -> {
-                    callback.accept(Mth.clamp(getIntFromString(textFieldWidget.getText()).orElse(0) - 1, 0, maxPage - 1));
+                    callback.accept(Math.clamp(getIntFromString(textFieldWidget.getText()).orElse(0) - 1, 0, Math.max(0, maxPage - 1)));
                     ScreenOverlayImpl.getInstance().choosePageWidget = null;
                 }));
         textFieldWidget.setFocused(true);
@@ -156,7 +156,7 @@ public class DefaultDisplayChoosePageWidget extends DraggableWidget {
     
     @Override
     public Point processMidPoint(Point midPoint, Point mouse, Point startPoint, Window window, int relateX, int relateY) {
-        return new Point(Mth.clamp(mouse.x - relateX, getDragBounds().width / 2, window.getGuiScaledWidth() - getDragBounds().width / 2), Mth.clamp(mouse.y - relateY, 20, window.getGuiScaledHeight() - 50));
+        return new Point(Math.clamp(mouse.x - relateX, getDragBounds().width / 2, window.getGuiScaledWidth() - getDragBounds().width / 2), Math.clamp(mouse.y - relateY, 20, window.getGuiScaledHeight() - 50));
     }
     
     @Override
@@ -182,7 +182,7 @@ public class DefaultDisplayChoosePageWidget extends DraggableWidget {
     @Override
     public boolean keyPressed(KeyEvent event) {
         if (event.key() == InputConstants.KEY_NUMPADENTER || event.key() == InputConstants.KEY_RETURN) {
-            callback.accept(Mth.clamp(getIntFromString(textFieldWidget.getText()).orElse(0) - 1, 0, maxPage - 1));
+            callback.accept(Math.clamp(getIntFromString(textFieldWidget.getText()).orElse(0) - 1, 0, Math.max(0, maxPage - 1)));
             ScreenOverlayImpl.getInstance().choosePageWidget = null;
             return true;
         }

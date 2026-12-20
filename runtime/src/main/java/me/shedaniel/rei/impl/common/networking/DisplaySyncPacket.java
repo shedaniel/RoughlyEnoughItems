@@ -55,7 +55,7 @@ public record DisplaySyncPacket(SyncType syncType, Collection<Display> displays,
                 return new StreamCodec<RegistryFriendlyByteBuf, Display>() {
                     @Override
                     public void encode(RegistryFriendlyByteBuf buf, Display display) {
-                        RegistryFriendlyByteBuf tmpBuf = new RegistryFriendlyByteBuf(Unpooled.buffer(), buf.registryAccess());
+                        RegistryFriendlyByteBuf tmpBuf = new RegistryFriendlyByteBuf(Unpooled.buffer(), buf.registries(), buf.ids());
                         try {
                             codec.encode(tmpBuf, display);
                         } catch (Throwable throwable) {
@@ -74,7 +74,7 @@ public record DisplaySyncPacket(SyncType syncType, Collection<Display> displays,
                     public Display decode(RegistryFriendlyByteBuf buf) {
                         boolean success = buf.readBoolean();
                         if (!success) return null;
-                        RegistryFriendlyByteBuf tmpBuf = new RegistryFriendlyByteBuf(Unpooled.wrappedBuffer(RegistryFriendlyByteBuf.readByteArray(buf)), buf.registryAccess());
+                        RegistryFriendlyByteBuf tmpBuf = new RegistryFriendlyByteBuf(Unpooled.wrappedBuffer(RegistryFriendlyByteBuf.readByteArray(buf)), buf.registries(), buf.ids());
                         try {
                             return codec.decode(tmpBuf);
                         } catch (Throwable throwable) {

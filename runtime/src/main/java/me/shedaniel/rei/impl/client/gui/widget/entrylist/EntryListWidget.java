@@ -218,8 +218,8 @@ public abstract class EntryListWidget extends WidgetWithBounds implements Overla
         if (scaleIndicator.value() > 0.04) {
             Component component = Component.literal(Math.round(ConfigObject.getInstance().getEntrySize() * 100) + "%");
             int width = font.width(component);
-            int backgroundColor = ((int) Math.round(0xa0 * Mth.clamp(scaleIndicator.value(), 0.0, 1.0))) << 24;
-            int textColor = ((int) Math.round(0xdd * Mth.clamp(scaleIndicator.value(), 0.0, 1.0))) << 24;
+            int backgroundColor = ((int) Math.round(0xa0 * Math.clamp(scaleIndicator.value(), 0.0, 1.0))) << 24;
+            int textColor = ((int) Math.round(0xdd * Math.clamp(scaleIndicator.value(), 0.0, 1.0))) << 24;
             graphics.fillGradient(bounds.getCenterX() - width / 2 - 2, bounds.getCenterY() - 6, bounds.getCenterX() + width / 2 + 2, bounds.getCenterY() + 6, backgroundColor, backgroundColor);
             graphics.drawString(font, component, bounds.getCenterX() - width / 2, bounds.getCenterY() - 4, 0xFFFFFF | textColor, false);
         }

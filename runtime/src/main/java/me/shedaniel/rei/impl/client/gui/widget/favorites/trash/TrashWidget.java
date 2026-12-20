@@ -91,7 +91,7 @@ public class TrashWidget extends WidgetWithBounds {
             Rectangle fullBounds = parent.favoritesBounds;
             FavoritesPanel favoritePanel = parent.favoritePanel;
             double heightTarget = Math.min(150D, fullBounds.height * 0.23D);
-            this.lastProgress = Math.pow(Mth.clamp(trashBoundsHeight / heightTarget, 0, 1), 7);
+            this.lastProgress = Math.pow(Math.clamp(trashBoundsHeight / heightTarget, 0, 1), 7);
             int y = fullBounds.getMaxY() - 4 - favoritePanel.getBounds().height;
             bounds.setBounds(fullBounds.x + 4, (int) Math.round(y - trashBoundsHeight), fullBounds.width - 8, (int) Math.round(trashBoundsHeight - 4));
             return true;

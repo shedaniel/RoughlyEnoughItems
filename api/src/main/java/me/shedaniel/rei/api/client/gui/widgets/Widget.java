@@ -111,8 +111,8 @@ public abstract class Widget extends AbstractContainerEventHandler implements Re
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
-        render(GuiGraphics.of(graphics), mouseX, mouseY, delta);
+    public void extractRenderState(GuiGraphicsExtractor graphics) {
+        render(GuiGraphics.of(graphics), graphics.mouseX(), graphics.mouseY(), graphics.partialTicks());
     }
     
     @ApiStatus.Experimental

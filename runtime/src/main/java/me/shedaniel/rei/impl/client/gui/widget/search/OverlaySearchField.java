@@ -291,7 +291,7 @@ public class OverlaySearchField extends TextFieldWidget implements TextFieldWidg
             else if (getManhattanDistance(lastClickedDetails.getSecond(), new Point(event.x(), event.y())) <= 25) {
                 lastClickedDetails = null;
                 isHighlighting = !isHighlighting;
-                minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
+                minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK));
             } else {
                 lastClickedDetails = new Pair<>(System.currentTimeMillis(), new Point(event.x(), event.y()));
             }

@@ -52,6 +52,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import me.shedaniel.rei.api.client.gui.compat.GuiGraphics;
+import net.minecraft.client.gui.components.inventory.SlotWidget;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.world.InteractionResult;
@@ -330,8 +331,9 @@ public class ScreenRegistryImpl implements ScreenRegistry {
             @Override
             public CompoundEventResult<EntryStack<?>> provide(Screen screen, Point mouse) {
                 if (screen instanceof AbstractContainerScreen<?> containerScreen) {
-                    if (containerScreen.hoveredSlot != null && !containerScreen.hoveredSlot.getItem().isEmpty())
-                        return CompoundEventResult.interruptTrue(EntryStacks.of(containerScreen.hoveredSlot.getItem()));
+                    SlotWidget hoveredSlot = containerScreen.getHoveredSlot();
+                    if (hoveredSlot != null && !hoveredSlot.slot().getItem().isEmpty())
+                        return CompoundEventResult.interruptTrue(EntryStacks.of(hoveredSlot.slot().getItem()));
                 }
                 return CompoundEventResult.pass();
             }

@@ -36,7 +36,7 @@ import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.narration.NarratableEntry;
 import net.minecraft.client.gui.navigation.FocusNavigationEvent;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.locale.Language;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.FormattedText;
@@ -129,8 +129,8 @@ public class ConfigAddonsScreen extends me.shedaniel.rei.impl.client.gui.screen.
                 Minecraft.getInstance().setScreenAndShow(this.addon.createScreen(Minecraft.getInstance().gui.screen()));
             }, Supplier::get) {
                 @Override
-                public void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
-                    graphics.blit(RenderPipelines.GUI_TEXTURED, InternalTextures.CHEST_GUI_TEXTURE, getX() + 3, getY() + 3, 0, 0, 14, 14, 256, 256);
+                public void extractContents(GuiGraphicsExtractor graphics) {
+                    graphics.blit(GuiPipeline.TEXTURED, InternalTextures.CHEST_GUI_TEXTURE, getX() + 3, getY() + 3, 0, 0, 14, 14, 256, 256);
                 }
             };
         }
@@ -160,7 +160,7 @@ public class ConfigAddonsScreen extends me.shedaniel.rei.impl.client.gui.screen.
             }
             configureButton.setX(x + entryWidth - 25);
             configureButton.setY(y + 1);
-            configureButton.extractRenderState(graphics, mouseX, mouseY, delta);
+            configureButton.extractRenderState(graphics);
         }
         
         @Override

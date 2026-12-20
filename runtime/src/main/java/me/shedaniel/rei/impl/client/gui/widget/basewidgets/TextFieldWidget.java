@@ -514,7 +514,7 @@ public class TextFieldWidget extends WidgetWithBounds implements TickableWidget,
     
     @Override
     public void setCursorPosition(int cursor) {
-        this.cursorPos = Mth.clamp(cursor, 0, this.text.length());
+        this.cursorPos = Math.clamp(cursor, 0, this.text.length());
     }
     
     @Override
@@ -575,7 +575,7 @@ public class TextFieldWidget extends WidgetWithBounds implements TickableWidget,
     
     public void setHighlightPos(int highlightPos) {
         int j = this.text.length();
-        this.highlightPos = Mth.clamp(highlightPos, 0, j);
+        this.highlightPos = Math.clamp(highlightPos, 0, j);
         if (this.font != null) {
             if (this.firstCharacterIndex > j) {
                 this.firstCharacterIndex = j;
@@ -594,7 +594,7 @@ public class TextFieldWidget extends WidgetWithBounds implements TickableWidget,
                 this.firstCharacterIndex -= this.firstCharacterIndex - this.highlightPos;
             }
             
-            this.firstCharacterIndex = Mth.clamp(this.firstCharacterIndex, 0, j);
+            this.firstCharacterIndex = Math.clamp(this.firstCharacterIndex, 0, j);
         }
         
     }

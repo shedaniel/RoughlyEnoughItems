@@ -76,7 +76,7 @@ public class HintWidget extends WidgetWithBounds {
     void recalculateBounds() {
         int screenWidth = minecraft.getWindow().getGuiScaledWidth();
         int screenHeight = minecraft.getWindow().getScreenHeight();
-        int width = Mth.clamp(CollectionUtils.<FormattedText, Integer>mapAndMax((Collection<FormattedText>) lines,
+        int width = Math.clamp(CollectionUtils.<FormattedText, Integer>mapAndMax((Collection<FormattedText>) lines,
                         l -> CollectionUtils.max(font.split(l, MAX_WIDTH - 8),
                                         Comparator.comparingLong(value -> font.width(value) + 8))
                                 .map(value -> font.width(value) + 8).orElse(0),
@@ -99,7 +99,7 @@ public class HintWidget extends WidgetWithBounds {
         }
         this.contentHeight = height - 9 - 2;
         this.bounds.height = Math.min(height, MAX_HEIGHT);
-        this.bounds.y = Mth.clamp(point.y + margin - this.bounds.height, 4, screenHeight - this.bounds.height - 4);
+        this.bounds.y = Math.clamp(point.y + margin - this.bounds.height, 4, Math.max(4, screenHeight - this.bounds.height - 4));
     }
     
     @Override

@@ -40,7 +40,7 @@ public class REITestCommonPlugin implements REICommonPlugin {
     public REITestCommonPlugin() {
         CommandRegistrationEvent.EVENT.register((dispatcher, registry, selection) -> {
             dispatcher.register(Commands.literal("rei_server_test_add_displays")
-                    .then(Commands.argument("item", ItemArgument.item(registry))
+                    .then(Commands.argument("item", ItemArgument.item())
                             .executes(context -> {
                                 try {
                                     Class<?> displayClass = Class.forName("me.shedaniel.rei.plugin.common.displays.DefaultPathingDisplay");

@@ -50,7 +50,7 @@ import net.minecraft.CrashReport;
 import net.minecraft.CrashReportCategory;
 import net.minecraft.client.Minecraft;
 import me.shedaniel.rei.api.client.gui.compat.GuiGraphics;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.language.I18n;
 import net.minecraft.core.component.DataComponentPatch;
@@ -61,6 +61,7 @@ import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.Item;
@@ -124,14 +125,14 @@ public class FluidEntryDefinition implements EntryDefinition<FluidStack>, EntryS
     @Override
     public FluidStack normalize(EntryStack<FluidStack> entry, FluidStack value) {
         Fluid fluid = value.getFluid();
-        if (fluid instanceof FlowingFluid flowingFluid) fluid = flowingFluid.getSource();
+        if (fluid instanceof FlowingFluid flowingFluid) fluid = flowingFluid.getSource().getType();
         return FluidStack.create(fluid, FluidStack.bucketAmount(), value.getPatch());
     }
     
     @Override
     public FluidStack wildcard(EntryStack<FluidStack> entry, FluidStack value) {
         Fluid fluid = value.getFluid();
-        if (fluid instanceof FlowingFluid) fluid = ((FlowingFluid) fluid).getSource();
+        if (fluid instanceof FlowingFluid) fluid = ((FlowingFluid) fluid).getSource().getType();
         return FluidStack.create(fluid, FluidStack.bucketAmount());
     }
     
@@ -139,7 +140,9 @@ public class FluidEntryDefinition implements EntryDefinition<FluidStack>, EntryS
     @Nullable
     public ItemStack cheatsAs(EntryStack<FluidStack> entry, FluidStack value) {
         if (value.isEmpty()) return ItemStack.EMPTY;
-        Item bucket = value.getFluid().getBucket();
+        ResourceKey<Item> bucketKey = value.getFluid().getBucket();
+        if (bucketKey == null) return ItemStack.EMPTY;
+        Item bucket = BuiltInRegistries.ITEM.getValue(bucketKey);
         if (bucket == null) return ItemStack.EMPTY;
         return new ItemStack(bucket);
     }
@@ -223,10 +226,10 @@ public class FluidEntryDefinition implements EntryDefinition<FluidStack>, EntryS
             }
             if (sprite == null) return;
             int color = ClientFluidStackHooks.getColor(stack);
-            float ratio = Mth.clamp(entry.get(EntryStack.Settings.FLUID_RENDER_RATIO), 0.0F, 1.0F);
+            float ratio = Math.clamp(entry.get(EntryStack.Settings.FLUID_RENDER_RATIO), 0.0F, 1.0F);
             int height = Math.round(bounds.height * ratio);
             if (height <= 0) return;
-            graphics.blitSprite(RenderPipelines.GUI_TEXTURED, sprite, bounds.x, bounds.getMaxY() - height, bounds.width, height, color);
+            graphics.blitSprite(GuiPipeline.TEXTURED, sprite, bounds.x, bounds.getMaxY() - height, bounds.width, height, color);
         }
         
         @Override

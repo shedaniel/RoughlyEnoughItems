@@ -70,14 +70,14 @@ public class ConfigOptionValueWidget {
                     int trimTo = width - font.width("...") - (font.width(text[0]) - font.width(t));
                     FormattedText trimmed = font.substrByWidth(t, trimTo);
                     FormattedText composite = FormattedText.composite(trimmed, literal("..."));
-                    text[0] = literal(composite.getString());
+                    text[0] = literal(composite.getString(Integer.MAX_VALUE));
                     text[0] = translatable("config.rei.value.default", text[0]);
                 }
             } else if (font.width(t) > width) {
                 int trimTo = width - font.width("...");
                 FormattedText trimmed = font.substrByWidth(t, trimTo);
                 FormattedText composite = FormattedText.composite(trimmed, literal("..."));
-                text[0] = literal(composite.getString());
+                text[0] = literal(composite.getString(Integer.MAX_VALUE));
             } else {
                 text[0] = t;
             }

@@ -1,6 +1,6 @@
 accessWidener v1     official
 accessible    field  net/minecraft/client/gui/components/ImageButton                           sprites                 Lnet/minecraft/client/gui/components/WidgetSprites;
-accessible    field  net/minecraft/client/gui/screens/inventory/AbstractContainerScreen        hoveredSlot             Lnet/minecraft/world/inventory/Slot;
+accessible    method net/minecraft/client/gui/screens/inventory/AbstractContainerScreen        getHoveredSlot          ()Lnet/minecraft/client/gui/components/inventory/SlotWidget;
 accessible    field  net/minecraft/client/gui/screens/inventory/AbstractContainerScreen        imageHeight             I
 accessible    field  net/minecraft/client/gui/screens/inventory/AbstractContainerScreen        imageWidth              I
 accessible    field  net/minecraft/client/gui/screens/inventory/AbstractContainerScreen        isQuickCrafting         Z
@@ -8,14 +8,13 @@ accessible    field  net/minecraft/client/gui/screens/inventory/AbstractContaine
 accessible    field  net/minecraft/client/gui/screens/inventory/AbstractContainerScreen        topPos                  I
 accessible    field  net/minecraft/client/gui/screens/recipebook/RecipeBookComponent           ghostSlots              Lnet/minecraft/client/gui/screens/recipebook/GhostSlots;
 accessible    field  net/minecraft/client/gui/screens/recipebook/RecipeBookComponent           searchBox               Lnet/minecraft/client/gui/components/EditBox;
-accessible    field  net/minecraft/client/gui/screens/recipebook/RecipeBookComponent           tabButtons              Ljava/util/List;
+accessible    field  net/minecraft/client/gui/screens/recipebook/RecipeBookComponent           tabInfos                Ljava/util/List;
 accessible    field  net/minecraft/client/StringSplitter                                       widthProvider           Lnet/minecraft/client/StringSplitter$WidthProvider;
 accessible    field  net/minecraft/nbt/CompoundTag                                             tags                    Ljava/util/Map;
 accessible    method net/minecraft/client/gui/screens/Screen                                   init                    ()V
 accessible    method net/minecraft/client/gui/screens/Screen                                   insertText              (Ljava/lang/String;Z)V
 extendable    method net/minecraft/client/gui/screens/Screen                                   init                    (II)V
 accessible    method net/minecraft/client/gui/screens/Screen                                   addRenderableWidget     (Lnet/minecraft/client/gui/components/events/GuiEventListener;)Lnet/minecraft/client/gui/components/events/GuiEventListener;
-accessible    method net/minecraft/client/gui/screens/Screen                                   addRenderableOnly       (Lnet/minecraft/client/gui/components/Renderable;)Lnet/minecraft/client/gui/components/Renderable;
 accessible    method net/minecraft/client/gui/screens/Screen                                   addWidget               (Lnet/minecraft/client/gui/components/events/GuiEventListener;)Lnet/minecraft/client/gui/components/events/GuiEventListener;
 accessible field net/minecraft/client/gui/GuiGraphicsExtractor minecraft Lnet/minecraft/client/Minecraft;
 accessible field net/minecraft/client/gui/GuiGraphicsExtractor guiRenderState Lnet/minecraft/client/renderer/state/gui/GuiRenderState;
@@ -23,8 +22,8 @@ accessible field net/minecraft/client/gui/GuiGraphicsExtractor mouseX I
 accessible field net/minecraft/client/gui/GuiGraphicsExtractor mouseY I
 accessible field net/minecraft/client/gui/GuiGraphicsExtractor scissorStack Lnet/minecraft/client/gui/GuiGraphicsExtractor$ScissorStack;
 mutable field net/minecraft/client/gui/GuiGraphicsExtractor scissorStack Lnet/minecraft/client/gui/GuiGraphicsExtractor$ScissorStack;
-accessible method net/minecraft/client/gui/GuiGraphicsExtractor innerBlit (Lcom/mojang/renderpearl/api/pipeline/RenderPipeline;Lcom/mojang/renderpearl/api/textures/GpuTextureView;Lcom/mojang/renderpearl/api/textures/GpuSampler;IIIIFFFFI)V
-accessible method net/minecraft/client/gui/GuiGraphicsExtractor innerBlit (Lcom/mojang/renderpearl/api/pipeline/RenderPipeline;Lnet/minecraft/resources/Identifier;IIIIFFFFI)V
+accessible method net/minecraft/client/gui/GuiGraphicsExtractor innerBlit (Lnet/minecraft/client/gui/GuiPipeline;Lcom/mojang/renderpearl/api/textures/GpuTextureView;Lcom/mojang/renderpearl/api/textures/GpuSampler;IIIIFFFFI)V
+accessible method net/minecraft/client/gui/GuiGraphicsExtractor innerBlit (Lnet/minecraft/client/gui/GuiPipeline;Lnet/minecraft/resources/Identifier;IIIIFFFFI)V
 accessible class net/minecraft/client/gui/GuiGraphicsExtractor$ScissorStack
 accessible method net/minecraft/client/gui/GuiGraphicsExtractor$ScissorStack <init> (Lnet/minecraft/client/gui/navigation/ScreenRectangle;)V
 accessible field net/minecraft/tags/TagEntry tag Z

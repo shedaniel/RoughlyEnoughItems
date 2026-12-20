@@ -171,7 +171,7 @@ public class ConfigManagerImpl implements ConfigManager {
         });
         builder.registerDeserializer(String.class, EntryStackProvider.class, (value, marshaller) -> {
             try {
-                return EntryStackProvider.defer(NBT_OPS_PARSER.parseFully(new StringReader(value)));
+                return EntryStackProvider.defer(NBT_OPS_PARSER.parseFully(value));
             } catch (CommandSyntaxException e) {
                 e.printStackTrace();
                 return EntryStackProvider.ofStack(EntryStack.empty());

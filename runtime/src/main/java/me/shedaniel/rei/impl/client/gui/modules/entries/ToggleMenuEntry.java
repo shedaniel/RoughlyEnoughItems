@@ -127,7 +127,7 @@ public class ToggleMenuEntry extends AbstractMenuEntry {
             REIRuntime.getInstance().getOverlay().ifPresent(ScreenOverlay::queueReloadOverlay);
         }
         ConfigManager.getInstance().saveConfig();
-        minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
+        minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK));
         return true;
     }
 }

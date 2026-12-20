@@ -35,7 +35,7 @@ import net.minecraft.client.gui.narration.NarratableEntry;
 import net.minecraft.client.gui.navigation.FocusNavigationEvent;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.FormattedText;
@@ -195,7 +195,7 @@ public abstract class OptionEntriesScreen extends me.shedaniel.rei.impl.client.g
         public void render(GuiGraphics graphics, int index, int y, int x, int entryWidth, int entryHeight, int mouseX, int mouseY, boolean isHovered, float delta) {
             widget.setX(x + 2);
             widget.setY(y + 2);
-            widget.extractRenderState(graphics, mouseX, mouseY, delta);
+            widget.extractRenderState(graphics);
         }
         
         @Override
@@ -232,7 +232,7 @@ public abstract class OptionEntriesScreen extends me.shedaniel.rei.impl.client.g
         public void render(GuiGraphics graphics, int index, int y, int x, int entryWidth, int entryHeight, int mouseX, int mouseY, boolean isHovered, float delta) {
             widget.setX(x + 2);
             widget.setY(y);
-            widget.extractRenderState(graphics, mouseX, mouseY, delta);
+            widget.extractRenderState(graphics);
         }
         
         @Override
@@ -295,7 +295,7 @@ public abstract class OptionEntriesScreen extends me.shedaniel.rei.impl.client.g
             this.widget.rectangle.y = y;
             this.widget.rectangle.width = entryWidth - 6;
             this.widget.rectangle.height = 24;
-            graphics.blit(RenderPipelines.GUI_TEXTURED, CONFIG_TEX, x + 3, y + 5, 24, (this.widget.rectangle.contains(mouseX, mouseY) ? 18 : 0) + (this.expanded ? 9 : 0), 9, 9, 256, 256);
+            graphics.blit(GuiPipeline.TEXTURED, CONFIG_TEX, x + 3, y + 5, 24, (this.widget.rectangle.contains(mouseX, mouseY) ? 18 : 0) + (this.expanded ? 9 : 0), 9, 9, 256, 256);
             graphics.drawString(Minecraft.getInstance().font, this.name.get().getVisualOrderText(), x + 3 + 15, y + 6, this.widget.rectangle.contains(mouseX, mouseY) ? -1638890 : -1);
             
             for (ListEntry performanceEntry : this.rules) {
@@ -369,7 +369,7 @@ public abstract class OptionEntriesScreen extends me.shedaniel.rei.impl.client.g
             public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
                 if (this.rectangle.contains(event.x(), event.y())) {
                     SubListEntry.this.expanded = !SubListEntry.this.expanded;
-                    Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
+                    Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK));
                     return true;
                 } else {
                     return false;

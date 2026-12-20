@@ -40,8 +40,7 @@ import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.narration.NarratableEntry;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
-import net.minecraft.client.renderer.texture.DynamicTexture;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.HoverEvent;
@@ -82,7 +81,7 @@ public class ErrorsEntryListWidget extends DynamicSmoothScrollingEntryListWidget
     }
 
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float delta) {
-        extractRenderState(graphics, mouseX, mouseY, delta);
+        extractRenderState(graphics);
     }
     
     @Override
@@ -100,8 +99,8 @@ public class ErrorsEntryListWidget extends DynamicSmoothScrollingEntryListWidget
         }
 
         @Override
-        public void extractRenderState(GuiGraphicsExtractor graphics, int index, int y, int x, int entryWidth, int entryHeight, int mouseX, int mouseY, boolean isSelected, float delta) {
-            render(GuiGraphics.of(graphics), index, y, x, entryWidth, entryHeight, mouseX, mouseY, isSelected, delta);
+        public void extractRenderState(GuiGraphicsExtractor graphics, int index, int y, int x, int entryWidth, int entryHeight, boolean isSelected) {
+            render(GuiGraphics.of(graphics), index, y, x, entryWidth, entryHeight, graphics.mouseX(), graphics.mouseY(), isSelected, graphics.partialTicks());
         }
 
         @Override
@@ -420,26 +419,24 @@ public class ErrorsEntryListWidget extends DynamicSmoothScrollingEntryListWidget
     }
     
     public static class ImageEntry extends Entry {
-        private DynamicTexture texture;
+        private NativeImage image;
         private Identifier id;
         private int width;
         private int height;
         
-        public ImageEntry(int width, DynamicTexture texture, Identifier id) {
+        public ImageEntry(int width, NativeImage image, Identifier id) {
             this.id = id;
-            this.texture = texture;
+            this.image = image;
             this.width = (width - 6) / 2;
-            NativeImage image = texture.getPixels();
             this.height = (int) ((double) this.width * ((double) image.getHeight() / (double) image.getWidth()));
         }
         
         @Override
         public void render(GuiGraphics graphics, int index, int y, int x, int entryWidth, int entryHeight, int mouseX, int mouseY, boolean isSelected, float delta) {
-            NativeImage image = texture.getPixels();
             width = (entryWidth - 6) / 2;
             this.height = (int) ((double) width * ((double) image.getHeight() / (double) image.getWidth()));
             graphics.fill(x, y, x + width, y + height + 2, 0xFFFFFFFF);
-            graphics.blit(RenderPipelines.GUI_TEXTURED, id, x + 1, y + 1, 0, 0, width - 2, height, width - 2, height);
+            graphics.blit(GuiPipeline.TEXTURED, id, x + 1, y + 1, 0, 0, width - 2, height, width - 2, height);
         }
         
         @Override
@@ -490,7 +487,7 @@ public class ErrorsEntryListWidget extends DynamicSmoothScrollingEntryListWidget
         @Override
         public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
             if (contains && event.button() == InputConstants.MOUSE_BUTTON_LEFT) {
-                Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
+                Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK));
                 try {
                     Blaze3D.openUri(new URI(link));
                     return true;

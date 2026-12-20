@@ -134,7 +134,7 @@ public class CraftableFilterButtonWidget {
                                         ConfigManagerImpl.getInstance().getConfig().setInputMethodId(Identifier.parse("rei:default"));
                                     }).join();
                                     double[] progress = {0};
-                                    CompletableFuture<Void> future = pair.getValue().prepare(service, p -> progress[0] = Mth.clamp(p, 0, 1)).whenComplete((unused, throwable) -> {
+                                    CompletableFuture<Void> future = pair.getValue().prepare(service, p -> progress[0] = Math.clamp(p, 0, 1)).whenComplete((unused, throwable) -> {
                                         if (throwable != null) {
                                             InternalLogger.getInstance().error("Failed to prepare input method", throwable);
                                             ConfigManagerImpl.getInstance().getConfig().setInputMethodId(Identifier.parse("rei:default"));

@@ -62,7 +62,7 @@ public class REITestPlugin implements REIClientPlugin {
     public REITestPlugin() {
         CommandRegistrationEvent.EVENT.register((dispatcher, registry, selection) -> {
             dispatcher.register(Commands.literal("rei_test_reload_filtering")
-                    .then(Commands.argument("item", ItemArgument.item(registry))
+                    .then(Commands.argument("item", ItemArgument.item())
                             .executes(context -> {
                                 BasicFilteringRule<?> basic = FilteringRuleTypeRegistry.getInstance().basic();
                                 basic.hide(EntryStacks.of(context.getArgument("item", ItemInput.class).createItemStack(1)));

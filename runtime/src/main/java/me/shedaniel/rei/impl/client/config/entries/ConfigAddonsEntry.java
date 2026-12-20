@@ -80,12 +80,12 @@ public class ConfigAddonsEntry extends AbstractConfigListEntry<Unit> {
         this.buttonWidget.setY(y);
         this.buttonWidget.setX(x + entryWidth / 2 - width / 2);
         this.buttonWidget.setWidth(width);
-        this.buttonWidget.extractRenderState(graphics, mouseX, mouseY, delta);
+        this.buttonWidget.extractRenderState(graphics);
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, int index, int y, int x, int entryWidth, int entryHeight, int mouseX, int mouseY, boolean isSelected, float delta) {
-        render(GuiGraphics.of(graphics), index, y, x, entryWidth, entryHeight, mouseX, mouseY, isSelected, delta);
+    public void extractRenderState(GuiGraphicsExtractor graphics, int index, int y, int x, int entryWidth, int entryHeight, boolean isSelected) {
+        render(GuiGraphics.of(graphics), index, y, x, entryWidth, entryHeight, graphics.mouseX(), graphics.mouseY(), isSelected, graphics.partialTicks());
     }
     
     @Override

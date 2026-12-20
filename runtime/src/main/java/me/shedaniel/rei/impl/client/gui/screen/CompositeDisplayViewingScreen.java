@@ -108,8 +108,8 @@ public class CompositeDisplayViewingScreen extends AbstractDisplayViewingScreen 
         int largestHeight = height - 40;
         DisplayCategory<Display> category = getCurrentCategory();
         DisplaySpec display = categoryMap.get(category).get(selectedRecipeIndex);
-        int guiWidth = Mth.clamp(category.getDisplayWidth(display.provideInternalDisplay()) + 30, 0, largestWidth) + 100;
-        int guiHeight = Mth.clamp(category.getDisplayHeight() + 40, 166, largestHeight);
+        int guiWidth = Math.clamp(category.getDisplayWidth(display.provideInternalDisplay()) + 30, 0, Math.max(0, largestWidth)) + 100;
+        int guiHeight = Math.clamp(category.getDisplayHeight() + 40, 166, Math.max(166, largestHeight));
         this.bounds = new Rectangle(width / 2 - guiWidth / 2, height / 2 - guiHeight / 2, guiWidth, guiHeight);
         
         List<EntryIngredient> workstations = CategoryRegistry.getInstance().get(category.getCategoryIdentifier()).getWorkstations();

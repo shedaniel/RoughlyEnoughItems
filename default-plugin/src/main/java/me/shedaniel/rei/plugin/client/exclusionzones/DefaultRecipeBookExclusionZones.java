@@ -47,7 +47,7 @@ public class DefaultRecipeBookExclusionZones implements ExclusionZonesProvider<R
             return Collections.emptyList();
         RecipeBookComponent<?> recipeBookWidget = containerScreen.recipeBookComponent;
         List<Rectangle> l = Lists.newArrayList(new Rectangle(containerScreen.leftPos - 4 - 145, containerScreen.topPos, 4 + 145 + 30, containerScreen.imageHeight));
-        int size = recipeBookWidget.tabButtons.size();
+        int size = recipeBookWidget.tabInfos.size();
         if (size > 0)
             l.add(new Rectangle(containerScreen.leftPos - 4 - 145 - 30, containerScreen.topPos, 30, size * 27));
         return l;

@@ -44,7 +44,7 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.FormattedCharSequence;
@@ -91,7 +91,7 @@ public class UncertainDisplayViewingScreen extends REIScreen {
     }
     
     public final double clamp(double v, double clampExtension) {
-        return Mth.clamp(v, -clampExtension, 1 + clampExtension);
+        return Math.clamp(v, -clampExtension, 1 + clampExtension);
     }
     
     private void moveFrameTo(double value, boolean animated, long duration) {
@@ -206,7 +206,7 @@ public class UncertainDisplayViewingScreen extends REIScreen {
         
         @Override
         public void render(GuiGraphics graphics, int i, int i1, float delta) {
-            graphics.blit(RenderPipelines.GUI_TEXTURED, type == DisplayScreenType.ORIGINAL ? DEFAULT : COMPOSITE, bounds.x + (type == DisplayScreenType.ORIGINAL ? 8 : 4), bounds.y + 4, bounds.width - 8, bounds.height - 8, 113, type == DisplayScreenType.ORIGINAL ? 16 : 27, 854 - 113 * 2, 480 - 27 * 2, 854, 480);
+            graphics.blit(GuiPipeline.TEXTURED, type == DisplayScreenType.ORIGINAL ? DEFAULT : COMPOSITE, bounds.x + (type == DisplayScreenType.ORIGINAL ? 8 : 4), bounds.y + 4, bounds.width - 8, bounds.height - 8, 113, type == DisplayScreenType.ORIGINAL ? 16 : 27, 854 - 113 * 2, 480 - 27 * 2, 854, 480);
         }
         
         @Override

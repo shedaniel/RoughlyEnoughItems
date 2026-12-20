@@ -238,11 +238,11 @@ public class FilteringScreen extends me.shedaniel.rei.impl.client.gui.screen.REI
         manager.render(graphics, mouseX, mouseY, delta);
         updatePosition(delta);
         scrolling.renderScrollBar(graphics, 0, REIRuntime.getInstance().isDarkThemeEnabled() ? 0.8F : 1F);
-        this.searchField.extractRenderState(graphics, mouseX, mouseY, delta);
-        this.selectAllButton.extractRenderState(graphics, mouseX, mouseY, delta);
-        this.selectNoneButton.extractRenderState(graphics, mouseX, mouseY, delta);
-        this.hideButton.extractRenderState(graphics, mouseX, mouseY, delta);
-        this.showButton.extractRenderState(graphics, mouseX, mouseY, delta);
+        this.searchField.extractRenderState(graphics);
+        this.selectAllButton.extractRenderState(graphics);
+        this.selectNoneButton.extractRenderState(graphics);
+        this.hideButton.extractRenderState(graphics);
+        this.showButton.extractRenderState(graphics);
         
         graphics.disableScissor();
         // TODO: add back border
@@ -255,7 +255,7 @@ public class FilteringScreen extends me.shedaniel.rei.impl.client.gui.screen.REI
             buffer.addVertex(matrix, 0, bounds.y, 0.0F).setColor(0, 0, 0, 255);
         });*/
         
-        this.backButton.extractRenderState(graphics, mouseX, mouseY, delta);
+        this.backButton.extractRenderState(graphics);
         
         if (tooltip != null) {
             ((ScreenOverlayImpl) REIRuntime.getInstance().getOverlay().get()).renderTooltip(graphics, tooltip);

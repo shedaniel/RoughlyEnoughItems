@@ -38,6 +38,7 @@ import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.narration.NarratableEntry;
 import net.minecraft.client.gui.narration.NarratedElementType;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
+import net.minecraft.client.gui.narration.NarrationTrigger;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
@@ -144,7 +145,7 @@ public class WarningAndErrorScreen extends REIScreen {
         } else {
             graphics.drawCenteredString(this.font, "Errors during Roughly Enough Items' " + action, this.width / 2, 16, 0xFFFFFFFF);
         }
-        this.buttonExit.extractRenderState(graphics, int_1, int_2, float_1);
+        this.buttonExit.extractRenderState(graphics);
     }
     
     private static class StringEntryListWidget extends DynamicErrorFreeEntryListWidget<StringItem> {
@@ -238,7 +239,7 @@ public class WarningAndErrorScreen extends REIScreen {
         @Override
         public List<? extends NarratableEntry> narratables() {
             return ImmutableList.of(new NarratableEntry() {
-                public NarrationPriority narrationPriority() {
+                public NarrationPriority narrationPriority(NarrationTrigger trigger) {
                     return NarrationPriority.HOVERED;
                 }
                 
@@ -290,7 +291,7 @@ public class WarningAndErrorScreen extends REIScreen {
         @Override
         public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
             if (contains && event.button() == InputConstants.MOUSE_BUTTON_LEFT) {
-                Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
+                Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK));
                 try {
                     Blaze3D.openUri(new URI(link));
                     return true;
@@ -304,7 +305,7 @@ public class WarningAndErrorScreen extends REIScreen {
         @Override
         public List<? extends NarratableEntry> narratables() {
             return ImmutableList.of(new NarratableEntry() {
-                public NarrationPriority narrationPriority() {
+                public NarrationPriority narrationPriority(NarrationTrigger trigger) {
                     return NarrationPriority.HOVERED;
                 }
                 

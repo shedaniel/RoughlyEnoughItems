@@ -112,9 +112,9 @@ public enum PanelBoundariesConfiguration implements OptionValueEntry.Configurato
                     boolean leftArrow = event.key() == InputConstants.KEY_LEFT;
                     double newValue;
                     if (leftArrow) {
-                        newValue = Mth.clamp((valueToLimit(value, 50) - 1) / 50.0, 0, 1);
+                        newValue = Math.clamp((valueToLimit(value, 50) - 1) / 50.0, 0, 1);
                     } else if (event.key() == InputConstants.KEY_RIGHT) {
-                        newValue = Mth.clamp((valueToLimit(value, 50) + 1) / 50.0, 0, 1);
+                        newValue = Math.clamp((valueToLimit(value, 50) + 1) / 50.0, 0, 1);
                     } else {
                         return super.keyPressed(event);
                     }
@@ -174,9 +174,9 @@ public enum PanelBoundariesConfiguration implements OptionValueEntry.Configurato
                     boolean leftArrow = event.key() == InputConstants.KEY_LEFT;
                     double newValue;
                     if (leftArrow) {
-                        newValue = Mth.clamp((valueToLimit(value, 1000) - 1) / 1000.0, 0, 1);
+                        newValue = Math.clamp((valueToLimit(value, 1000) - 1) / 1000.0, 0, 1);
                     } else if (event.key() == InputConstants.KEY_RIGHT) {
-                        newValue = Mth.clamp((valueToLimit(value, 1000) + 1) / 1000.0, 0, 1);
+                        newValue = Math.clamp((valueToLimit(value, 1000) + 1) / 1000.0, 0, 1);
                     } else {
                         return super.keyPressed(event);
                     }
@@ -217,7 +217,7 @@ public enum PanelBoundariesConfiguration implements OptionValueEntry.Configurato
         }
         
         private int valueToLimit(double v, int max) {
-            return Mth.clamp((int) Math.round(v * max), 1, max);
+            return Math.clamp((int) Math.round(v * max), 1, max);
         }
         
         private Component getHAlignmentSliderMessage(double percentage) {
@@ -349,7 +349,7 @@ public enum PanelBoundariesConfiguration implements OptionValueEntry.Configurato
             int width = Math.max(Mth.floor((overlayBounds.width - 2) / (float) entrySize), 1);
             int height = Math.max(Mth.floor((overlayBounds.height - 2) / (float) entrySize), 1);
             Rectangle innerBounds = new Rectangle((int) (overlayBounds.getCenterX() - width * (entrySize / 2f)), (int) (overlayBounds.getCenterY() - height * (entrySize / 2f)), width * entrySize, height * entrySize);
-            int color = 0x823c0a | ((int) (Math.ceil(Mth.clamp(innerAlphaAnimator.floatValue(), 0, 1) * 0x80))) << 24;
+            int color = 0x823c0a | ((int) (Math.ceil(Math.clamp(innerAlphaAnimator.floatValue(), 0, 1) * 0x80))) << 24;
             for (int i = 0; i < width; i++) {
                 for (int j = 0; j < height; j++) {
                     int slotX = innerBounds.x + i * entrySize + 1;

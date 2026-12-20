@@ -33,7 +33,7 @@ import me.shedaniel.rei.api.client.gui.widgets.utils.PanelTextures;
 import me.shedaniel.rei.impl.client.gui.config.options.ConfigUtils;
 import me.shedaniel.rei.api.client.gui.compat.GuiGraphics;
 import net.minecraft.client.gui.components.events.GuiEventListener;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
 import org.jetbrains.annotations.ApiStatus;
@@ -114,7 +114,7 @@ public final class PanelWidget extends Panel {
     
     public void renderBackground(GuiGraphics graphics, int x, int y, int width, int height, boolean dark, float alpha, float red, float green, float blue) {
         Identifier texture = dark ? this.darkTexture : this.texture;
-        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, texture, x, y, width, height, ARGB.colorFromFloat(alpha, red, green, blue));
+        graphics.blitSprite(GuiPipeline.TEXTURED, texture, x, y, width, height, ARGB.colorFromFloat(alpha, red, green, blue));
     }
     
     @Override

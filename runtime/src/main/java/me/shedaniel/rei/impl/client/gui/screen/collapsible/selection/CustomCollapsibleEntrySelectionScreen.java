@@ -226,16 +226,16 @@ public class CustomCollapsibleEntrySelectionScreen extends me.shedaniel.rei.impl
         }
         updatePosition(delta);
         scrolling.renderScrollBar(graphics, 0, REIRuntime.getInstance().isDarkThemeEnabled() ? 0.8F : 1F);
-        this.searchField.extractRenderState(graphics, mouseX, mouseY, delta);
-        this.selectAllButton.extractRenderState(graphics, mouseX, mouseY, delta);
-        this.selectNoneButton.extractRenderState(graphics, mouseX, mouseY, delta);
-        this.addButton.extractRenderState(graphics, mouseX, mouseY, delta);
-        this.removeButton.extractRenderState(graphics, mouseX, mouseY, delta);
+        this.searchField.extractRenderState(graphics);
+        this.selectAllButton.extractRenderState(graphics);
+        this.selectNoneButton.extractRenderState(graphics);
+        this.addButton.extractRenderState(graphics);
+        this.removeButton.extractRenderState(graphics);
         
         graphics.disableScissor();
         graphics.fillGradient(0, bounds.y, width, bounds.y + 4, 0xFF000000, 0x00000000);
         
-        this.backButton.extractRenderState(graphics, mouseX, mouseY, delta);
+        this.backButton.extractRenderState(graphics);
         
         if (tooltip != null) {
             ScreenOverlayImpl.getInstance().renderTooltip(graphics, tooltip);

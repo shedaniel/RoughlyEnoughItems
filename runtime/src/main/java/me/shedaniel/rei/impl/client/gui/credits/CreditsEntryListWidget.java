@@ -181,7 +181,7 @@ public class CreditsEntryListWidget extends UpdatedListWidget<CreditsEntryListWi
         @Override
         public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
             if (contains && event.button() == InputConstants.MOUSE_BUTTON_LEFT) {
-                Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
+                Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK));
                 try {
                     Blaze3D.openUri(new URI(link));
                     return true;

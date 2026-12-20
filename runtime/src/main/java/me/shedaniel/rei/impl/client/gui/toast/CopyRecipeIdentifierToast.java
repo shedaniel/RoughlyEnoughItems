@@ -29,7 +29,7 @@ import me.shedaniel.rei.api.client.gui.compat.GuiGraphics;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.toasts.Toast;
 import net.minecraft.client.gui.components.toasts.ToastManager;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.resources.Identifier;
 import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.Nullable;
@@ -70,7 +70,7 @@ public class CopyRecipeIdentifierToast implements Toast {
     }
     
     public void render(GuiGraphics graphics, Font font, long var2) {
-        graphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, 0, 0, 0, 0, 160, 32, 256, 256);
+        graphics.blit(GuiPipeline.TEXTURED, TEXTURE, 0, 0, 0, 0, 160, 32, 256, 256);
         if (this.subtitle == null) {
             graphics.drawString(font, this.title, 18, 12, 11141120, false);
         } else {

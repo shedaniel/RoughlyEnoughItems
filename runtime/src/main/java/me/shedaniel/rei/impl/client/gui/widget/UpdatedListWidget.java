@@ -43,7 +43,7 @@ public class UpdatedListWidget<E extends UpdatedListWidget.Entry<E>> extends Dyn
     }
 
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float delta) {
-        extractRenderState(graphics, mouseX, mouseY, delta);
+        extractRenderState(graphics);
     }
     
     public static abstract class Entry<E extends Entry<E>> extends DynamicElementListWidget.ElementEntry<E> {
@@ -51,8 +51,8 @@ public class UpdatedListWidget<E extends UpdatedListWidget.Entry<E>> extends Dyn
         }
 
         @Override
-        public void extractRenderState(GuiGraphicsExtractor graphics, int index, int y, int x, int entryWidth, int entryHeight, int mouseX, int mouseY, boolean isSelected, float delta) {
-            render(GuiGraphics.of(graphics), index, y, x, entryWidth, entryHeight, mouseX, mouseY, isSelected, delta);
+        public void extractRenderState(GuiGraphicsExtractor graphics, int index, int y, int x, int entryWidth, int entryHeight, boolean isSelected) {
+            render(GuiGraphics.of(graphics), index, y, x, entryWidth, entryHeight, graphics.mouseX(), graphics.mouseY(), isSelected, graphics.partialTicks());
         }
 
         @Override

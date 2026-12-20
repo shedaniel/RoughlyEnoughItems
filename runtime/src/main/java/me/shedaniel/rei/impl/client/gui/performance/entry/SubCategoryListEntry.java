@@ -34,7 +34,7 @@ import me.shedaniel.rei.api.client.gui.compat.GuiGraphics;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.narration.NarratableEntry;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -82,7 +82,7 @@ public class SubCategoryListEntry extends PerformanceScreen.PerformanceEntry imp
         this.widget.rectangle.y = y;
         this.widget.rectangle.width = entryWidth - 6;
         this.widget.rectangle.height = 24;
-        graphics.blit(RenderPipelines.GUI_TEXTURED, CONFIG_TEX, x + 3, y + 5, 24, (this.widget.rectangle.contains(mouseX, mouseY) ? 18 : 0) + (this.expanded ? 9 : 0), 9, 9, 256, 256);
+        graphics.blit(GuiPipeline.TEXTURED, CONFIG_TEX, x + 3, y + 5, 24, (this.widget.rectangle.contains(mouseX, mouseY) ? 18 : 0) + (this.expanded ? 9 : 0), 9, 9, 256, 256);
         graphics.drawString(Minecraft.getInstance().font, this.name.getVisualOrderText(), x + 3 + 15, y + 6, this.widget.rectangle.contains(mouseX, mouseY) ? -1638890 : -1);
         
         for (PerformanceScreen.PerformanceEntry performanceEntry : this.entries) {
@@ -170,7 +170,7 @@ public class SubCategoryListEntry extends PerformanceScreen.PerformanceEntry imp
         public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
             if (this.rectangle.contains(event.x(), event.y())) {
                 SubCategoryListEntry.this.expanded = !SubCategoryListEntry.this.expanded;
-                Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
+                Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK));
                 return true;
             } else {
                 return false;

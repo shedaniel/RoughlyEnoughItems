@@ -167,7 +167,7 @@ public class FilteringAddRuleScreen extends me.shedaniel.rei.impl.client.gui.scr
             }
             addButton.setX(x + entryWidth - 25);
             addButton.setY(y + 1);
-            addButton.extractRenderState(graphics, mouseX, mouseY, delta);
+            addButton.extractRenderState(graphics);
         }
         
         @Override

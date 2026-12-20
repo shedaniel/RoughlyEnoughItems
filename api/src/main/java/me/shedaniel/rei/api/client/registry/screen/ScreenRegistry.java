@@ -275,7 +275,7 @@ public interface ScreenRegistry extends Reloadable<REIClientPlugin> {
         Set<CategoryIdentifier<?>> categories = results.stream().flatMap(ClickArea.Result::getCategories).collect(Collectors.toSet());
         if (!categories.isEmpty()) {
             ViewSearchBuilder.builder().addCategories(categories).open();
-            Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
+            Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK));
             return true;
         }
         

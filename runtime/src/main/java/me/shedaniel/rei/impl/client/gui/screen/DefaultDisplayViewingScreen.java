@@ -65,7 +65,7 @@ import net.minecraft.client.gui.screens.ConfirmScreen;
 import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.resources.language.I18n;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
@@ -158,7 +158,7 @@ public class DefaultDisplayViewingScreen extends AbstractDisplayViewingScreen {
         this.initTabs(guiWidth);
         this.widgets.addAll(this.tabs.widgets());
         
-        this.page = Mth.clamp(page, 0, getCurrentTotalPages() - 1);
+        this.page = Math.clamp(page, 0, Math.max(0, getCurrentTotalPages() - 1));
         this.widgets.add(categoryBack = Widgets.createButton(new Rectangle(bounds.getCenterX() - guiWidth / 2 + 5, bounds.getY() + 5, 12, 12), Component.empty())
                 .onClick(button -> previousCategory()).tooltipLine(Component.translatable("text.rei.previous_category")));
         this.widgets.add(Widgets.createClickableLabel(new Point(bounds.getCenterX(), bounds.getY() + 7), getCurrentCategory().getTitle(), clickableLabelWidget -> {
@@ -205,11 +205,11 @@ public class DefaultDisplayViewingScreen extends AbstractDisplayViewingScreen {
             Rectangle categoryNextBounds = categoryNext.getBounds();
             graphics.pose().pushMatrix();
             graphics.pose().translate(0.5f, 0.5f);
-            graphics.blit(RenderPipelines.GUI_TEXTURED, InternalTextures.ARROW_LEFT_TEXTURE, recipeBackBounds.x + 2, recipeBackBounds.y + 2, 0, 0, 8, 8, 8, 8);
-            graphics.blit(RenderPipelines.GUI_TEXTURED, InternalTextures.ARROW_LEFT_TEXTURE, categoryBackBounds.x + 2, categoryBackBounds.y + 2, 0, 0, 8, 8, 8, 8);
+            graphics.blit(GuiPipeline.TEXTURED, InternalTextures.ARROW_LEFT_TEXTURE, recipeBackBounds.x + 2, recipeBackBounds.y + 2, 0, 0, 8, 8, 8, 8);
+            graphics.blit(GuiPipeline.TEXTURED, InternalTextures.ARROW_LEFT_TEXTURE, categoryBackBounds.x + 2, categoryBackBounds.y + 2, 0, 0, 8, 8, 8, 8);
             graphics.pose().translate(-0.5f, 0);
-            graphics.blit(RenderPipelines.GUI_TEXTURED, InternalTextures.ARROW_RIGHT_TEXTURE, recipeNextBounds.x + 2, recipeNextBounds.y + 2, 0, 0, 8, 8, 8, 8);
-            graphics.blit(RenderPipelines.GUI_TEXTURED, InternalTextures.ARROW_RIGHT_TEXTURE, categoryNextBounds.x + 2, categoryNextBounds.y + 2, 0, 0, 8, 8, 8, 8);
+            graphics.blit(GuiPipeline.TEXTURED, InternalTextures.ARROW_RIGHT_TEXTURE, recipeNextBounds.x + 2, recipeNextBounds.y + 2, 0, 0, 8, 8, 8, 8);
+            graphics.blit(GuiPipeline.TEXTURED, InternalTextures.ARROW_RIGHT_TEXTURE, categoryNextBounds.x + 2, categoryNextBounds.y + 2, 0, 0, 8, 8, 8, 8);
             graphics.pose().popMatrix();
         }));
         
@@ -322,7 +322,7 @@ public class DefaultDisplayViewingScreen extends AbstractDisplayViewingScreen {
         if (category.getFixedDisplaysPerPage() > 0)
             return category.getFixedDisplaysPerPage() - 1;
         int height = category.getDisplayHeight();
-        return Mth.clamp(Mth.floor(((double) totalHeight - INNER_PADDING_Y) / ((double) height + DISPLAY_GAP)) - 1, 0, Math.min(ConfigObject.getInstance().getMaxRecipePerPage() - 1, category.getMaximumDisplaysPerPage() - 1));
+        return Math.clamp(Mth.floor(((double) totalHeight - INNER_PADDING_Y) / ((double) height + DISPLAY_GAP)) - 1, 0, Math.min(ConfigObject.getInstance().getMaxRecipePerPage() - 1, category.getMaximumDisplaysPerPage() - 1));
     }
     
     private final ValueAnimator<Color> darkStripesColor = ValueAnimator.ofColor()

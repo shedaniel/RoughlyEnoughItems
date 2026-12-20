@@ -65,10 +65,7 @@ public class ScreenOverlayImplForge extends ScreenOverlayImpl {
             }
         }
         Font font = Minecraft.getInstance().font;
-        if (!itemStack.isEmpty()) {
-            font = ClientHooks.getTooltipFont(itemStack, font);
-        }
-        graphics.tooltip(font, components, mouseX, mouseY, DefaultTooltipPositioner.INSTANCE, tooltip.getTooltipStyle(), false);
+        graphics.tooltip(font, components, mouseX, mouseY, DefaultTooltipPositioner.INSTANCE, tooltip.getTooltipStyle(), 0);
         graphics.pose().popMatrix();
     }
 }

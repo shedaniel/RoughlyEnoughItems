@@ -46,7 +46,7 @@ import me.shedaniel.rei.api.client.gui.compat.GuiGraphics;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.events.GuiEventListener;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.FormattedCharSequence;
@@ -115,8 +115,8 @@ public class CollapsibleEntryWidget extends WidgetWithBounds {
                 CollapsibleEntriesScreen.setupCustom(this.id, this.component.getString(), new ArrayList<>(stacks), this.configObject, markDirty);
             }, Supplier::get) {
                 @Override
-                protected void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
-                    graphics.blit(RenderPipelines.GUI_TEXTURED, InternalTextures.CHEST_GUI_TEXTURE, getX() + 3, getY() + 3, 0, 0, 14, 14, 256, 256);
+                protected void extractContents(GuiGraphicsExtractor graphics) {
+                    graphics.blit(GuiPipeline.TEXTURED, InternalTextures.CHEST_GUI_TEXTURE, getX() + 3, getY() + 3, 0, 0, 14, 14, 256, 256);
                 }
             };
         } else {
@@ -197,20 +197,20 @@ public class CollapsibleEntryWidget extends WidgetWithBounds {
         
         this.toggleButton.setX(bounds.getMaxX() - 4 - toggleButton.getWidth());
         this.toggleButton.setY(bounds.getMaxY() - 4 - toggleButton.getHeight());
-        this.toggleButton.extractRenderState(graphics, mouseX, mouseY, delta);
+        this.toggleButton.extractRenderState(graphics);
         if (this.toggleButton.isMouseOver(mouseX, mouseY)) {
             ScreenOverlayImpl.getInstance().clearTooltips();
         }
         if (this.custom) {
             this.deleteButton.setX(toggleButton.getX() - 2 - deleteButton.getWidth());
             this.deleteButton.setY(bounds.getMaxY() - 4 - deleteButton.getHeight());
-            this.deleteButton.extractRenderState(graphics, mouseX, mouseY, delta);
+            this.deleteButton.extractRenderState(graphics);
             if (this.deleteButton.isMouseOver(mouseX, mouseY)) {
                 ScreenOverlayImpl.getInstance().clearTooltips();
             }
             this.configureButton.setX(deleteButton.getX() - 2 - configureButton.getWidth());
             this.configureButton.setY(bounds.getMaxY() - 4 - configureButton.getHeight());
-            this.configureButton.extractRenderState(graphics, mouseX, mouseY, delta);
+            this.configureButton.extractRenderState(graphics);
             if (this.configureButton.isMouseOver(mouseX, mouseY)) {
                 ScreenOverlayImpl.getInstance().clearTooltips();
             }

@@ -33,7 +33,7 @@ import me.shedaniel.rei.api.client.registry.display.DisplayCategory;
 import me.shedaniel.rei.impl.client.gui.InternalTextures;
 import me.shedaniel.rei.api.client.gui.compat.GuiGraphics;
 import net.minecraft.client.gui.components.events.GuiEventListener;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 
@@ -99,12 +99,12 @@ public class TabContainerWidget {
             this.widgets.addAll(getCategoryButtons(bounds, isCompactTabButtons, tabSize, tabButtonsSize, () -> {
                 int currentCategoryPage = selectedCategory.getAsInt() / tabsPerPage();
                 currentCategoryPage = Math.floorMod(currentCategoryPage - 1, categories.size() / tabsPerPage() + 1);
-                selectedCategory.accept(Mth.clamp(currentCategoryPage * tabsPerPage() + tabsPerPage() / 2,
+                selectedCategory.accept(Math.clamp(currentCategoryPage * tabsPerPage() + tabsPerPage() / 2,
                         tabsPerPage() / 2, categories.size() - (int) Math.ceil(tabsPerPage() / 2.0)));
             }, () -> {
                 int currentCategoryPage = selectedCategory.getAsInt() / tabsPerPage();
                 currentCategoryPage = Math.floorMod(currentCategoryPage + 1, categories.size() / tabsPerPage() + 1);
-                selectedCategory.accept(Mth.clamp(currentCategoryPage * tabsPerPage() + tabsPerPage() / 2,
+                selectedCategory.accept(Math.clamp(currentCategoryPage * tabsPerPage() + tabsPerPage() / 2,
                         tabsPerPage() / 2, categories.size() - (int) Math.ceil(tabsPerPage() / 2.0)));
             }));
         }
@@ -130,10 +130,10 @@ public class TabContainerWidget {
                         tab.opacity = 1;
                     } else if (tab.getBounds().getCenterX() <= absLeft) {
                         tab.opacity = 1 - (absLeft - tab.getBounds().getCenterX()) / 20f;
-                        tab.opacity = (float) Math.pow(Mth.clamp(tab.opacity, 0, 1), 1.2);
+                        tab.opacity = (float) Math.pow(Math.clamp(tab.opacity, 0, 1), 1.2);
                     } else if (tab.getBounds().getCenterX() >= absRight) {
                         tab.opacity = 1 - (tab.getBounds().getCenterX() - absRight) / 20f;
-                        tab.opacity = (float) Math.pow(Mth.clamp(tab.opacity, 0, 1), 1.2);
+                        tab.opacity = (float) Math.pow(Math.clamp(tab.opacity, 0, 1), 1.2);
                     } else {
                         tab.opacity = 1;
                     }
@@ -219,12 +219,12 @@ public class TabContainerWidget {
             if (isCompactTabButtons) {
                 graphics.pose().pushMatrix();
                 graphics.pose().translate(0, 0.5f);
-                graphics.blit(RenderPipelines.GUI_TEXTURED, InternalTextures.ARROW_LEFT_SMALL_TEXTURE, tabLeftBounds.x + 2, tabLeftBounds.y + 2, 0, 0, 6, 6, 6, 6);
-                graphics.blit(RenderPipelines.GUI_TEXTURED, InternalTextures.ARROW_RIGHT_SMALL_TEXTURE, tabRightBounds.x + 2, tabRightBounds.y + 2, 0, 0, 6, 6, 6, 6);
+                graphics.blit(GuiPipeline.TEXTURED, InternalTextures.ARROW_LEFT_SMALL_TEXTURE, tabLeftBounds.x + 2, tabLeftBounds.y + 2, 0, 0, 6, 6, 6, 6);
+                graphics.blit(GuiPipeline.TEXTURED, InternalTextures.ARROW_RIGHT_SMALL_TEXTURE, tabRightBounds.x + 2, tabRightBounds.y + 2, 0, 0, 6, 6, 6, 6);
                 graphics.pose().popMatrix();
             } else {
-                graphics.blit(RenderPipelines.GUI_TEXTURED, InternalTextures.ARROW_LEFT_TEXTURE, tabLeftBounds.x + 4, tabLeftBounds.y + 4, 0, 0, 8, 8, 8, 8);
-                graphics.blit(RenderPipelines.GUI_TEXTURED, InternalTextures.ARROW_RIGHT_TEXTURE, tabRightBounds.x + 4, tabRightBounds.y + 4, 0, 0, 8, 8, 8, 8);
+                graphics.blit(GuiPipeline.TEXTURED, InternalTextures.ARROW_LEFT_TEXTURE, tabLeftBounds.x + 4, tabLeftBounds.y + 4, 0, 0, 8, 8, 8, 8);
+                graphics.blit(GuiPipeline.TEXTURED, InternalTextures.ARROW_RIGHT_TEXTURE, tabRightBounds.x + 4, tabRightBounds.y + 4, 0, 0, 8, 8, 8, 8);
             }
         }));
         return widgets;

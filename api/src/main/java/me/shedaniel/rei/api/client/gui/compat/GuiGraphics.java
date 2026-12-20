@@ -66,7 +66,7 @@ public class GuiGraphics extends GuiGraphicsExtractor {
     }
 
     public void renderDeferredElements() {
-        extractDeferredElements(this.mouseX, this.mouseY, 0.0F);
+        extractDeferredElements();
     }
 
     public void renderOutline(int x, int y, int width, int height, int color) {

@@ -146,7 +146,7 @@ public class ConfigureCategoriesScreen extends me.shedaniel.rei.impl.client.gui.
                 return true;
             ListEntry item = getItemAtPosition(event.x(), event.y());
             if (item != null) {
-                client.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
+                client.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK));
                 selectItem(item);
                 this.setFocused(item);
                 this.setDragging(true);
@@ -291,10 +291,10 @@ public class ConfigureCategoriesScreen extends me.shedaniel.rei.impl.client.gui.
             }
             upButton.setX(x + entryWidth - 20);
             upButton.setY(y + entryHeight / 2 - 21);
-            upButton.extractRenderState(graphics, mouseX, mouseY, delta);
+            upButton.extractRenderState(graphics);
             downButton.setX(x + entryWidth - 20);
             downButton.setY(y + entryHeight / 2 + 1);
-            downButton.extractRenderState(graphics, mouseX, mouseY, delta);
+            downButton.extractRenderState(graphics);
         }
         
         @Override

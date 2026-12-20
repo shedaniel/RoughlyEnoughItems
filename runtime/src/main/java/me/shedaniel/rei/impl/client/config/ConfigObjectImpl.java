@@ -381,7 +381,7 @@ public class ConfigObjectImpl implements ConfigObject, ConfigData {
     
     public boolean setEntrySize(double entrySize) {
         double original = advanced.accessibility.entrySize;
-        return (advanced.accessibility.entrySize = Mth.clamp(entrySize, 0.25, 4)) != original;
+        return (advanced.accessibility.entrySize = Math.clamp(entrySize, 0.25, 4)) != original;
     }
     
     @Override
@@ -507,25 +507,25 @@ public class ConfigObjectImpl implements ConfigObject, ConfigData {
     @ApiStatus.Experimental
     @Override
     public double getHorizontalEntriesBoundariesPercentage() {
-        return Mth.clamp(appearance.horizontalEntriesBoundaries, 0.1, 1);
+        return Math.clamp(appearance.horizontalEntriesBoundaries, 0.1, 1);
     }
     
     @ApiStatus.Experimental
     @Override
     public double getVerticalEntriesBoundariesPercentage() {
-        return Mth.clamp(appearance.verticalEntriesBoundaries, 0.1, 1);
+        return Math.clamp(appearance.verticalEntriesBoundaries, 0.1, 1);
     }
     
     @ApiStatus.Experimental
     @Override
     public double getHorizontalEntriesBoundariesColumns() {
-        return Mth.clamp(appearance.horizontalEntriesBoundariesColumns, 1, 1000);
+        return Math.clamp(appearance.horizontalEntriesBoundariesColumns, 1, 1000);
     }
     
     @ApiStatus.Experimental
     @Override
     public double getVerticalEntriesBoundariesRows() {
-        return Mth.clamp(appearance.verticalEntriesBoundariesRows, 1, 1000);
+        return Math.clamp(appearance.verticalEntriesBoundariesRows, 1, 1000);
     }
     
     @Override
@@ -541,12 +541,12 @@ public class ConfigObjectImpl implements ConfigObject, ConfigData {
     @ApiStatus.Experimental
     @Override
     public double getFavoritesHorizontalEntriesBoundariesPercentage() {
-        return Mth.clamp(appearance.favoritesHorizontalEntriesBoundaries, 0.1, 1);
+        return Math.clamp(appearance.favoritesHorizontalEntriesBoundaries, 0.1, 1);
     }
     
     @Override
     public double getFavoritesHorizontalEntriesBoundariesColumns() {
-        return Mth.clamp(appearance.favoritesHorizontalEntriesBoundariesColumns, 1, 1000);
+        return Math.clamp(appearance.favoritesHorizontalEntriesBoundariesColumns, 1, 1000);
     }
     
     @Override
