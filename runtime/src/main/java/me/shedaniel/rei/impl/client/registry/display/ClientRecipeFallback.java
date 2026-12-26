@@ -32,17 +32,12 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientPacketListener;
 import me.shedaniel.rei.impl.init.PlatformAdapter;
 import net.minecraft.core.HolderLookup;
-import net.minecraft.core.Registry;
 import net.minecraft.core.RegistryAccess;
-import net.minecraft.core.WritableRegistry;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.RegistryDataLoader;
 import net.minecraft.server.packs.PackResources;
 import net.minecraft.server.packs.PackType;
 import net.minecraft.server.packs.resources.MultiPackResourceManager;
-import net.minecraft.server.packs.resources.PreparableReloadListener;
-import net.minecraft.tags.TagLoader;
 import net.minecraft.world.flag.FeatureFlagSet;
 import net.minecraft.world.item.crafting.RecipeManager;
 import net.minecraft.world.item.crafting.display.RecipeDisplayEntry;
@@ -249,32 +244,16 @@ public final class ClientRecipeFallback {
         List<PackResources> packs = PlatformAdapter.get().gatherClientDataPacks();
 
         try (MultiPackResourceManager dataManager = new MultiPackResourceManager(PackType.SERVER_DATA, packs)) {
-            // Recipe ingredients reference tags from builtin registries (e.g. #minecraft:planks).
-            // Bind those from the loaded packs so tag ingredients resolve while parsing.
-            int tagCount = 0;
-            for (Registry<?> registry : BuiltInRegistries.REGISTRY) {
-                if (registry instanceof @SuppressWarnings({"unchecked", "rawtypes"})WritableRegistry writable) {
-                    try {
-                        TagLoader.loadTagsForRegistry(dataManager, writable);
-                        tagCount++;
-                    } catch (Exception e) {
-                        // Some registries have no tag directories; skip silently.
-                    }
-                }
-            }
-            InternalLogger.getInstance().debug("[Local Recipes] Loaded tags for %d builtin registries", tagCount);
-
-            List<Registry.PendingTags<?>> pendingTags = TagLoader.loadTagsForExistingRegistries(dataManager, registryAccess);
-            for (Registry.PendingTags<?> pt : pendingTags) {
-                pt.apply();
-            }
+            List<HolderLookup.RegistryLookup<?>> lookups = registryAccess.registries()
+                    .<HolderLookup.RegistryLookup<?>>map(entry -> new LocalRecipeLookup<>(entry.value(), dataManager))
+                    .toList();
 
             // Parse the recipes directly. This produces a RecipeManager holding the same
             // RecipeDisplayEntry objects (with self-consistent RecipeDisplayIds) that a dedicated
             // server would send through the recipe book.
-            RegistryAccess.Frozen recipeRegistries = RegistryDataLoader.load(dataManager, registryAccess.listRegistries().toList(),
+            RegistryAccess.Frozen recipeRegistries = RegistryDataLoader.load(dataManager, lookups,
                     RegistryDataLoader.RELOADABLE_REGISTRIES.stream().filter(data -> data.key() == Registries.RECIPE).toList(), Runnable::run).join();
-            RecipeManager recipeManager = new RecipeManager(HolderLookup.Provider.create(Stream.concat(registryAccess.listRegistries(), recipeRegistries.listRegistries())));
+            RecipeManager recipeManager = new RecipeManager(HolderLookup.Provider.create(Stream.concat(lookups.stream(), recipeRegistries.listRegistries())));
             // The recipe-display index is built separately by finalizeRecipeLoading, exactly as
             // the server does before sending the recipe book.
             recipeManager.finalizeRecipeLoading(enabledFeatures);

@@ -42,3 +42,5 @@ accessible field net/minecraft/world/level/levelgen/blockpredicates/MatchingBloc
 accessible field net/minecraft/world/level/levelgen/blockpredicates/MatchingBlockTagPredicate tag Lnet/minecraft/tags/TagKey;
 accessible field net/minecraft/world/level/levelgen/blockpredicates/StateTestingPredicate offset Lnet/minecraft/core/Vec3i;
 accessible field net/minecraft/world/level/levelgen/blockpredicates/CombiningPredicate predicates Ljava/util/List;
+accessible method net/minecraft/core/HolderSet$Named <init> (Lnet/minecraft/core/HolderOwner;Lnet/minecraft/tags/TagKey;)V
+accessible method net/minecraft/core/HolderSet$Named bind (Ljava/util/List;)V
