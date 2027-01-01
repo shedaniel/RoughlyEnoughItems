@@ -86,7 +86,7 @@ public class RoughlyEnoughItemsCore {
                 logger.info("Minecraft: " + adapter.getMinecraftVersion());
                 logger.info("Side: " + (adapter.isClient() ? "client" : "server"));
                 logger.info("Development: " + adapter.isDev());
-                logger.info("Version: " + getOptionalMod("roughlyenoughitems").map(Mod::getVersion).orElse(null));
+                logger.info("Version: " + getOptionalMod("drimsrecipes").map(Mod::getVersion).orElse(null));
                 logger.info("Loader:");
                 logger.info("- " + (fabric ? "Fabric" : "Forge") + ": " + getOptionalMod(fabric ? "fabricloader" : "forge").map(Mod::getVersion).orElse(null));
                 if (fabric) logger.info("- Fabric API: " + getOptionalMod("fabric-api", "fabric").map(Mod::getVersion).orElse(null));
