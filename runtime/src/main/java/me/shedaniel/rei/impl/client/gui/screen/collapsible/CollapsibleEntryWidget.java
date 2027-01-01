@@ -183,7 +183,7 @@ public class CollapsibleEntryWidget extends WidgetWithBounds {
             try (CloseableScissors scissors = scissor(graphics, lineBounds)) {
                 graphics.pose().pushMatrix();
                 if (this.custom) {
-                    renderTextScrolling(graphics, TextTransformations.applyRainbow(Component.translatable("text.rei.collapsible.entries.source.custom").getVisualOrderText(), xo - 1, y), xo - 1, y, bounds.getWidth() - 8, 0xFFAAAAAA);
+                    renderTextScrolling(graphics, Component.translatable("text.rei.collapsible.entries.source.custom").getVisualOrderText(), xo - 1, y, bounds.getWidth() - 8, 0xFFAAAAAA);
                 } else {
                     graphics.pose().translate(0, (float) (-modIdDrawer.progress() * 10));
                     renderTextScrolling(graphics, Component.literal(ClientHelper.getInstance().getModFromModId(this.id.getNamespace())), xo - 1, y, bounds.getMaxX() - 4 - (xo - 1), 0xFF777777);
