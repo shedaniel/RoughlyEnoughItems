@@ -519,5 +519,6 @@
   "config.roughlyenoughitems.configureCategories.visibility.true": "Увімкнено",
   "config.roughlyenoughitems.configureCategories.visibility.false": "Вимкнено",
   "config.rei.options.cheats.feature_enabled": "Дозволити режим видачі предметів",
-  "config.rei.options.cheats.feature_enabled.desc": "Дозволяє активувати режим видачі предметів. Якщо вимкнено, швидкі клавіші, видача та видалення предметів блокуються. Права сервера залишаються чинними. Керування погодою, часом і режимом гри незалежне."
+  "config.rei.options.cheats.feature_enabled.desc": "Дозволяє активувати режим видачі предметів. Якщо вимкнено, швидкі клавіші, видача та видалення предметів блокуються. Права сервера залишаються чинними. Керування погодою, часом і режимом гри незалежне.",
+  "text.drimsrecipes.fork_author": "Автор форку: "
 }

@@ -101,8 +101,13 @@ public class CreditsScreen extends me.shedaniel.rei.impl.client.gui.screen.REISc
             );
         }).collect(Collectors.toList());
         int i = width - 80 - 6;
-        for (String line : String.format("§lDrim's Recipes (v%s)\n§7Fork founder and maintainer: itDrim.\n§7Based on Roughly Enough Items by shedaniel and contributors.\n§7Fork development assisted by generative AI.\n\n§lLanguage Translation\n%s\n\n§lLicense\n§7Drim's Recipes includes code from Roughly Enough Items and is licensed under MIT.", Platform.getMod("drimsrecipes").getVersion(), "%translators%").split("\n"))
-            if (line.equalsIgnoreCase("%translators%")) {
+        for (String line : String.format("§lDrim's Recipes (v%s)\n%fork_author%\n§7Based on Roughly Enough Items by shedaniel and contributors.\n§7Fork development assisted by generative AI.\n\n§lLanguage Translation\n%s\n\n§lLicense\n§7Drim's Recipes includes code from Roughly Enough Items and is licensed under MIT.", Platform.getMod("drimsrecipes").getVersion(), "%translators%").split("\n"))
+            if (line.equals("%fork_author%")) {
+                Component author = Component.translatable("text.drimsrecipes.fork_author")
+                        .withStyle(ChatFormatting.GRAY)
+                        .append(Component.literal("itDrim").withStyle(style -> style.withColor(0x9146FF)));
+                entryListWidget.creditsAddEntry(new CreditsEntryListWidget.LinkItem(author, "https://www.twitch.tv/itdrim", entryListWidget.getItemWidth(), false));
+            } else if (line.equalsIgnoreCase("%translators%")) {
                 if (exception[0] != null) {
                     entryListWidget.creditsAddEntry(new TextCreditsItem(Component.literal("Failed to get translators: " + exception[0].toString())));
                     for (StackTraceElement traceElement : exception[0].getStackTrace())
