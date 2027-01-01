@@ -49,7 +49,7 @@ import org.jetbrains.annotations.Nullable;
 import java.util.*;
 
 @ApiStatus.Internal
-@Config(name = "roughlyenoughitems/config")
+@Config(name = "drimsrecipes/config")
 @Environment(EnvType.CLIENT)
 @SuppressWarnings("FieldMayBeFinal")
 public class ConfigObjectImpl implements ConfigObject, ConfigData {
@@ -735,7 +735,7 @@ public class ConfigObjectImpl implements ConfigObject, ConfigData {
             public boolean cachingFastEntryRendering = false;
             public boolean cachingDisplayLookup = true;
             @Comment("Controls whether REI synthesizes recipe displays from the client's own data packs, for servers that do not sync recipe data. NEVER: off; AUTO: load locally as a fallback until the server syncs displays; ALWAYS: load locally even when the server provides displays.")
-            public ForceLocalRecipesMode forceLocalRecipes = ForceLocalRecipesMode.AUTO;
+            public ForceLocalRecipesMode forceLocalRecipes = ForceLocalRecipesMode.ALWAYS;
             public CategorySettings categorySettings = new CategorySettings();
             
             public static class CategorySettings {
