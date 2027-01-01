@@ -99,7 +99,7 @@ public class PinyinInputMethod extends UniHanInputMethod implements CharacterUnp
     }
     
     protected void read() {
-        Path path = Platform.getConfigFolder().resolve("roughlyenoughitems/pinyin.properties");
+        Path path = Platform.getConfigFolder().resolve("drimsrecipes/pinyin.properties");
         this.fuzzySet.clear();
         if (Files.exists(path)) {
             try {
