@@ -81,7 +81,7 @@ public class FavoritesConfigManager {
         this.saveConfig();
     }
     
-    @Config(name = "roughlyenoughitems/favorites")
+    @Config(name = "drimsrecipes/favorites")
     @Environment(EnvType.CLIENT)
     public static final class FavoritesConfigObject implements ConfigData {
         public List<FavoriteEntry> favorites = new ArrayList<>();
