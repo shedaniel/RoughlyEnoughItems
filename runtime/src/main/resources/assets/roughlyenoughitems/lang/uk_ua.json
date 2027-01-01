@@ -178,7 +178,7 @@
   "text.rei.changelog.title": "Журнал змін Drim's Recipes",
   "text.rei.changelog.error.missingChangelogFile": "Відсутній файл журналу змін!",
   "text.rei.changelog.error.failedToReadChangelogFile": "Помилка при спробі прочитати файл змін!",
-  "text.rei.collapsed.entry": "Згорнуті записи:",
+  "text.rei.collapsed.entry": "Згорнуті записи: %s",
   "text.rei.collapsed.entry.hint.expand": "Клацніть утримуючи Alt, щоб розгорнути всі %s (%d записи)",
   "text.rei.collapsed.entry.hint.expand.macos": "Клацніть утримуючи Option, щоб розгорнути всі %s (%d записи)",
   "text.rei.collapsed.entry.hint.collapse": "Клацніть утримуючи Alt, щоб згорнути всі %s (%d записи)",
@@ -460,11 +460,11 @@
   "config.rei.options.filtering.filter_displays.desc": "Застосовує правила до рецептів. Якщо всі їхні предмети приховані, рецепт також приховується.",
   "config.rei.options.filtering.merge_displays": "Об'єднувати рецепти",
   "config.rei.options.filtering.merge_displays.desc": "Об'єднує однакові рецепти для зручнішого перегляду.",
-  "config.rei.options.filtering.force_local_recipes": "Локальні рецепти",
-  "config.rei.options.filtering.force_local_recipes.desc": "Завантажує рецепти з пакетів даних клієнта. §eАвто: використовує локальні рецепти до синхронізації сервером; §eЗавжди: завантажує локальні рецепти незалежно від сервера; §eНіколи: вимкнено. §eДеякі рецепти можуть не працювати на сервері.",
-  "config.rei.value.filtering.force_local_recipes.never": "Ніколи",
+  "config.rei.options.filtering.force_local_recipes": "Джерело рецептів",
+  "config.rei.options.filtering.force_local_recipes.desc": "Локальний (типовий): локальні рецепти та попередня обробка ванільної книги рецептів. Гібридний (експериментальний): також приймає декодовані рецепти REI із сервера та зберігає отримані рецепти до завершення з’єднання. Авто: локальні рецепти до синхронізації REI. Серверний: без локальних рецептів. Після зміни режиму перепідключіться. Гібридний режим не надсилає нових запитів синхронізації. Приховані серверні рецепти недоступні.",
+  "config.rei.value.filtering.force_local_recipes.never": "Серверний",
   "config.rei.value.filtering.force_local_recipes.auto": "Авто",
-  "config.rei.value.filtering.force_local_recipes.always": "Завжди",
+  "config.rei.value.filtering.force_local_recipes.always": "Локальний (типовий)",
   "config.rei.options.groups.list.entries": "Предмети",
   "config.rei.options.list.display_mode": "Режим відображення",
   "config.rei.options.list.display_mode.desc": "Посторінковий режим розбиває список на сторінки, а прокручування показує єдиний вертикальний список.",
@@ -521,5 +521,6 @@
   "config.rei.options.cheats.feature_enabled": "Дозволити режим видачі предметів",
   "config.rei.options.cheats.feature_enabled.desc": "Дозволяє активувати режим видачі предметів. Якщо вимкнено, швидкі клавіші, видача та видалення предметів блокуються. Права сервера залишаються чинними. Керування погодою, часом і режимом гри незалежне.",
   "text.drimsrecipes.fork_author": "Автор форку: ",
-  "text.drimsrecipes.about": "Про мод"
+  "text.drimsrecipes.about": "Про мод",
+  "config.rei.value.filtering.force_local_recipes.hybrid": "Гібридний (експериментальний)"
 }

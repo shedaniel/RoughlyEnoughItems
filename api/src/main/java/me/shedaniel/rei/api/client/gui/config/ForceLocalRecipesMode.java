@@ -47,6 +47,8 @@ public enum ForceLocalRecipesMode {
      * Always load recipes locally, even when the server provides its own displays.
      */
     ALWAYS,
+    /** Always keep local recipes and add successfully decoded server displays. Experimental. */
+    HYBRID,
     ;
 
     @Override

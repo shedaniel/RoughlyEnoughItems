@@ -85,6 +85,7 @@ public class DisplayRegistryImpl extends AbstractDisplayRegistry<REIClientPlugin
                 }
                 
                 this.jobs.clear();
+                HybridRecipeSync.refreshIfDirty(this);
             }
         });
     }
@@ -168,6 +169,7 @@ public class DisplayRegistryImpl extends AbstractDisplayRegistry<REIClientPlugin
         // Synthesize recipe displays from the client's own data packs for servers that
         // do not sync recipe data (no-op unless the local-recipes fallback is active).
         ClientRecipeFallback.injectInto(this);
+        HybridRecipeSync.replayAfterReload(this);
 
         InternalLogger.getInstance().debug("Found %d displays", size());
         
@@ -252,6 +254,22 @@ public class DisplayRegistryImpl extends AbstractDisplayRegistry<REIClientPlugin
         }
     }
     
+    /** Remove server displays only; the local catalog and other plugin displays stay intact. */
+    void removeHybridServerRecipes() {
+        List<Display> toRemove = new ArrayList<>();
+        WeakHashMap<Display, Object> origins = this.holder().origins();
+        synchronized (origins) {
+            for (Map.Entry<Display, Object> entry : origins.entrySet()) {
+                if (entry.getValue() == SYNCED || entry.getValue() instanceof RecipeDisplayEntry) {
+                    toRemove.add(entry.getKey());
+                }
+            }
+        }
+        for (Display display : toRemove) {
+            this.holder().remove(display);
+        }
+    }
+
     public void removeSyncedRecipes() {
         List<Display> toRemove = new LinkedList<>();
         WeakHashMap<Display, Object> origins = this.holder().origins();

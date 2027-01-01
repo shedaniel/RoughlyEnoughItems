@@ -20,6 +20,10 @@ An experimental Minecraft 26.3 Fabric recipe viewer maintained by itDrim, derive
 - Dark theme, continuous scrolling, bottom-side search and a hidden item panel until searching by default (all configurable).
 - Ukrainian locale covering the English translation keys.
 
+## Experimental hybrid recipe mode
+
+The default Local mode is unchanged. In Settings → Filtering → Advanced → Recipe source, select Hybrid (experimental) and reconnect to the server. Hybrid retains successfully decoded vanilla recipe-book updates and REI server display packets for the current connection, restores them after local reloads, and clears its cache on disconnect. Existing display merging can hide equivalent recipes when enabled and supported by the category. No new recipe-sync packets or channels are introduced. This cannot prevent a Fabric API decoder failure before a packet reaches the mod, or discover server recipes that are never transmitted.
+
 ## Installation
 
 Minecraft 26.3, Java 25, Fabric Loader, Fabric API, Architectury API and Cloth Config. Remove the original REI before installing. The mod is intended for use on the client; server installation is not required for locally available recipes.
@@ -51,6 +55,10 @@ No new project icon has been created yet.
 - Локальні теги та ідентифікатори рецептів відокремлено від серверних.
 - Темна тема, безперервне прокручування, пошук збоку внизу та приховування списку предметів без пошуку за замовчуванням.
 - Українська локалізація, окремий перемикач видачі предметів, збережені адміністративні кнопки часу, погоди та режиму гри. Права визначає сервер.
+
+### Експериментальний гібридний режим
+
+Типовий локальний режим не змінено. У налаштуваннях → Фільтрація → Розширені → Джерело рецептів виберіть гібридний режим і перепідключіться. Він додає успішно декодовані рецепти із ванільної книги рецептів та серверних пакетів REI, зберігає їх під час перезавантаження каталогу й очищає кеш після виходу. Однакові рецепти об’єднуються в інтерфейсі, якщо увімкнено об’єднання та категорія його підтримує. Нових мережевих запитів або каналів не додається. Режим не може запобігти помилці декодування Fabric API до отримання пакета модом або відкрити рецепти, які сервер не передає.
 
 ### Встановлення
 

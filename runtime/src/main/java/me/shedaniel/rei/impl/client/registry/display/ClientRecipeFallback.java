@@ -60,7 +60,7 @@ import java.util.stream.Stream;
  *
  * <p>This is purely client-side and additive: locally-loaded displays are injected
  * into {@link DisplayRegistryImpl} during reload with a {@link DisplayRegistryImpl.ClientFallbackOrigin}
- * origin, deduplicated against any recipe-book entries the server did send, and removed
+ * origin, independent of server numeric recipe IDs, and removed
  * again if the server later pushes its own REI display sync.
  */
 public final class ClientRecipeFallback {
@@ -109,7 +109,7 @@ public final class ClientRecipeFallback {
         return switch (mode()) {
             case NEVER -> false;
             case AUTO -> !receivedServerDisplaySync;
-            case ALWAYS -> true;
+            case ALWAYS, HYBRID -> true;
         };
     }
 

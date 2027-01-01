@@ -435,11 +435,11 @@
   "config.rei.options.filtering.filter_displays.desc": "Apply filtering rules to determine the visibility of displays. Displays with all entries filtered will be hidden.",
   "config.rei.options.filtering.merge_displays": "Merge Displays",
   "config.rei.options.filtering.merge_displays.desc": "Merge displays with the same recipe. This is useful for unifying recipes.",
-  "config.rei.options.filtering.force_local_recipes": "Local Recipes Fallback",
-  "config.rei.options.filtering.force_local_recipes.desc": "Synthesizes recipe displays from your client's own data packs, for multiplayer servers (e.g. 2b2t) that do not send recipe data. §eAuto: loads local recipes as a fallback until the server syncs its own; §eAlways: loads local recipes even when the server provides them; §eNever: off. §eWarning: Some recipes may not exist on the server.",
-  "config.rei.value.filtering.force_local_recipes.never": "Never",
+  "config.rei.options.filtering.force_local_recipes": "Recipe source",
+  "config.rei.options.filtering.force_local_recipes.desc": "Local (default): keep local recipes and the existing vanilla recipe-book handling. Hybrid (experimental): also accept decoded REI server displays and retain received server recipes for this connection. Auto: local fallback until REI server sync. Server: no local fallback. Reconnect after changing modes. No new recipe-sync requests are sent by Hybrid. Recipes not sent by the server cannot be discovered.",
+  "config.rei.value.filtering.force_local_recipes.never": "Server",
   "config.rei.value.filtering.force_local_recipes.auto": "Auto",
-  "config.rei.value.filtering.force_local_recipes.always": "Always",
+  "config.rei.value.filtering.force_local_recipes.always": "Local (default)",
   "config.rei.options.groups.list.entries": "Entries",
   "config.rei.options.list.display_mode": "Display Mode",
   "config.rei.options.list.display_mode.desc": "The way entries are laid out. Paginated mode displays entries in pages, where there are buttons to traverse the different pages. Scrolled mode displays entries in a vertical list.",
@@ -521,5 +521,6 @@
   "config.rei.options.cheats.feature_enabled": "Enable item cheat feature",
   "config.rei.options.cheats.feature_enabled.desc": "Allows the item cheat mode to be activated. When disabled, shortcuts and item grant/delete actions are blocked. Server permissions still apply. Weather, time and game mode controls are independent.",
   "text.drimsrecipes.fork_author": "Fork author: ",
-  "text.drimsrecipes.about": "About"
+  "text.drimsrecipes.about": "About",
+  "config.rei.value.filtering.force_local_recipes.hybrid": "Hybrid (experimental)"
 }

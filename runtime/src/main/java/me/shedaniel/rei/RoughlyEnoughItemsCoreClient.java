@@ -80,6 +80,7 @@ import me.shedaniel.rei.impl.client.gui.widget.TooltipContextImpl;
 import me.shedaniel.rei.impl.client.gui.widget.search.OverlaySearchField;
 import me.shedaniel.rei.impl.client.registry.category.CategoryRegistryImpl;
 import me.shedaniel.rei.impl.client.registry.display.ClientRecipeFallback;
+import me.shedaniel.rei.impl.client.registry.display.HybridRecipeSync;
 import me.shedaniel.rei.impl.client.registry.display.DisplayRegistryImpl;
 import me.shedaniel.rei.impl.client.registry.screen.ScreenRegistryImpl;
 import me.shedaniel.rei.impl.client.search.SearchProviderImpl;
@@ -290,6 +291,10 @@ public class RoughlyEnoughItemsCoreClient {
             }
         });
         NetworkManager.registerReceiver(NetworkManager.s2c(), DisplaySyncPacket.TYPE, DisplaySyncPacket.STREAM_CODEC, List.of(new SplitPacketTransformer()), (payload, context) -> {
+            if (HybridRecipeSync.isEnabled()) {
+                HybridRecipeSync.acceptSync(payload);
+                return;
+            }
             ClientRecipeFallback.onServerDisplaySync();
             if (ConfigObject.getInstance().getForceLocalRecipes() == ForceLocalRecipesMode.ALWAYS && !Minecraft.getInstance().isLocalServer()) {
                 // Local recipes take precedence in ALWAYS mode; ignore the server's display sync.
@@ -342,6 +347,10 @@ public class RoughlyEnoughItemsCoreClient {
             reloadPlugins(endReload, ReloadStage.END);
         });
         ClientRecipeUpdateEvent.ADD.register((recipeAccess, entries) -> {
+            if (HybridRecipeSync.isEnabled()) {
+                HybridRecipeSync.acceptBookAdd(CollectionUtils.map(entries, ClientboundRecipeBookAddPacket.Entry::contents));
+                return;
+            }
             if (ClientHelperImpl.getInstance().canUsePackets()) {
                 return;
             }
@@ -354,6 +363,10 @@ public class RoughlyEnoughItemsCoreClient {
             registry.addJob(() -> registry.addRecipes(mapped));
         });
         ClientRecipeUpdateEvent.REMOVE.register((recipeAccess, entries) -> {
+            if (HybridRecipeSync.isEnabled()) {
+                HybridRecipeSync.acceptBookRemove(new HashSet<>(entries));
+                return;
+            }
             if (ClientHelperImpl.getInstance().canUsePackets()) {
                 return;
             }
@@ -369,6 +382,7 @@ public class RoughlyEnoughItemsCoreClient {
             endReload.setValue(-1);
             ReloadManagerImpl.terminateReloadTasks();
             ClientRecipeFallback.reset();
+            HybridRecipeSync.reset();
         });
         ClientGuiEvent.INIT_PRE.register((screen, access) -> {
             List<ReloadStage> stages = ((PluginManagerImpl<REICommonPlugin>) PluginManager.getInstance()).getObservedStages();
