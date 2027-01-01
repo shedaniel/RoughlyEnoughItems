@@ -40,6 +40,8 @@ import net.minecraft.server.packs.PackType;
 import net.minecraft.server.packs.resources.MultiPackResourceManager;
 import net.minecraft.world.flag.FeatureFlagSet;
 import net.minecraft.world.item.crafting.RecipeManager;
+import net.minecraft.world.item.crafting.RecipeHolder;
+import net.minecraft.world.item.crafting.BrewingRecipe;
 import net.minecraft.world.item.crafting.display.RecipeDisplayEntry;
 import net.minecraft.world.item.crafting.display.RecipeDisplayId;
 import org.jetbrains.annotations.Nullable;
@@ -82,7 +84,9 @@ public final class ClientRecipeFallback {
     private static volatile ClientPacketListener loadedConnection = null;
     /** Cached locally-loaded displays for the current connection, or {@code null} if not loaded yet. */
     @Nullable
-    private static volatile List<RecipeDisplayEntry> cachedEntries = null;
+    private static volatile LocalRecipeData cachedEntries = null;
+
+    private record LocalRecipeData(List<RecipeDisplayEntry> displays, List<RecipeHolder<?>> brewing) {}
     /** Whether an async load is currently in flight. */
     private static volatile boolean loading = false;
     /** Set once the server pushes its own REI display sync; disables AUTO fallback. */
@@ -175,17 +179,24 @@ public final class ClientRecipeFallback {
         if (!shouldInject()) {
             return;
         }
-        List<RecipeDisplayEntry> entries = cachedEntriesForCurrentConnection();
+        LocalRecipeData entries = cachedEntriesForCurrentConnection();
         if (entries == null) {
             ensureLoaded();
             return;
         }
-        registry.addFallbackRecipes(entries, Set.of());
+        registry.addFallbackRecipes(entries.displays(), Set.of());
+        for (RecipeHolder<?> holder : entries.brewing()) {
+            try {
+                registry.add(holder);
+            } catch (Throwable throwable) {
+                InternalLogger.getInstance().error("[Local Recipes] Failed to fill brewing recipe " + holder.id(), throwable);
+            }
+        }
     }
 
     @Nullable
-    private static List<RecipeDisplayEntry> cachedEntriesForCurrentConnection() {
-        List<RecipeDisplayEntry> entries = cachedEntries;
+    private static LocalRecipeData cachedEntriesForCurrentConnection() {
+        LocalRecipeData entries = cachedEntries;
         if (entries != null && loadedConnection == Minecraft.getInstance().getConnection()) {
             return entries;
         }
@@ -221,10 +232,10 @@ public final class ClientRecipeFallback {
                         if (gen != generation || Minecraft.getInstance().getConnection() != connection) {
                             return;
                         }
-                        cachedEntries = entries != null ? entries : Collections.emptyList();
+                        cachedEntries = entries != null ? entries : new LocalRecipeData(List.of(), List.of());
                         loadedConnection = connection;
                         if (shouldInject()) {
-                            InternalLogger.getInstance().info("[Local Recipes] Loaded %d local recipe displays; reloading to inject", cachedEntries.size());
+                            InternalLogger.getInstance().info("[Local Recipes] Loaded %d local recipe displays; reloading to inject", cachedEntries.displays().size() + cachedEntries.brewing().size());
                             RoughlyEnoughItemsCoreClient.reloadPlugins(null, null);
                         }
                     });
@@ -235,9 +246,10 @@ public final class ClientRecipeFallback {
      * Loads the client's data-pack recipes and converts them into {@link RecipeDisplayEntry}
      * objects, mirroring what a dedicated server sends through the recipe book. Runs off-thread.
      */
-    private static List<RecipeDisplayEntry> loadLocalRecipeDisplays(RegistryAccess registryAccess, FeatureFlagSet enabledFeatures) {
+    private static LocalRecipeData loadLocalRecipeDisplays(RegistryAccess registryAccess, FeatureFlagSet enabledFeatures) {
         InternalLogger.getInstance().info("[Local Recipes] Loading recipes from client data packs...");
         List<RecipeDisplayEntry> entries = new ArrayList<>();
+        List<RecipeHolder<?>> brewing = new ArrayList<>();
 
         // The SERVER_DATA pack stack the client could load locally: vanilla data plus every mod's
         // data pack. Gathering mod data packs is loader-specific, so it goes through the platform.
@@ -258,10 +270,15 @@ public final class ClientRecipeFallback {
             // the server does before sending the recipe book.
             recipeManager.finalizeRecipeLoading(enabledFeatures);
 
-            recipeManager.getRecipes().forEach(holder ->
-                    recipeManager.listDisplaysForRecipe(holder.id(), entries::add));
+            recipeManager.getRecipes().forEach(holder -> {
+                if (holder.value() instanceof BrewingRecipe) {
+                    brewing.add(holder);
+                } else {
+                    recipeManager.listDisplaysForRecipe(holder.id(), entries::add);
+                }
+            });
         }
         InternalLogger.getInstance().info("[Local Recipes] Built %d local recipe displays", entries.size());
-        return entries;
+        return new LocalRecipeData(List.copyOf(entries), List.copyOf(brewing));
     }
 }
