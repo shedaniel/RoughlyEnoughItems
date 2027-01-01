@@ -1,5 +1,9 @@
 # Drim's Recipes
 
+**English** | [Українська](#українська)
+
+[Twitch: itDrim](https://www.twitch.tv/itdrim) · [Builds](https://github.com/skroll420/RoughlyEnoughItems/actions) · [Releases](https://github.com/skroll420/RoughlyEnoughItems/releases)
+
 An experimental Minecraft 26.3 Fabric recipe viewer maintained by itDrim, derived from [Roughly Enough Items (REI)](https://github.com/shedaniel/RoughlyEnoughItems/tree/26.3).
 
 ## Project leadership
@@ -35,3 +39,33 @@ Original REI code and assets: shedaniel and REI contributors (MIT). Tag isolatio
 Generative AI assisted with fork code changes, translations, documentation and testing guidance. This disclosure describes the fork, not the original REI project's development. This project is not affiliated with or endorsed by REI's original author.
 
 No new project icon has been created yet.
+
+## Українська
+
+**Drim's Recipes** — експериментальний форк Roughly Enough Items для Minecraft 26.3 (Fabric), орієнтований на локальний перегляд рецептів у багатокористувацькій грі.
+
+### Можливості
+
+- Знайомий інтерфейс REI: пошук, рецепти, використання предметів та обране.
+- Локальне завантаження крафтів і рецептів зіллєваріння за замовчуванням.
+- Локальні теги та ідентифікатори рецептів відокремлено від серверних.
+- Темна тема, безперервне прокручування, пошук збоку внизу та приховування списку предметів без пошуку за замовчуванням.
+- Українська локалізація, окремий перемикач видачі предметів, збережені адміністративні кнопки часу, погоди та режиму гри. Права визначає сервер.
+
+### Встановлення
+
+1. Встановіть Minecraft 26.3, Java 25, Fabric Loader, Fabric API, Architectury API та Cloth Config.
+2. Вимкніть або видаліть оригінальний REI.
+3. Завантажте готовий JAR з розділу Releases (після публікації релізу) або архів успішної збірки з Actions та помістіть JAR у папку `mods`.
+
+### Обмеження
+
+Власні рецепти серверних плагінів і пакети даних, яких немає на клієнті, можуть не відображатися. Локальний рецепт не гарантує можливості крафту на сервері. Під час першого тестування вдалося зайти на раніше проблемний сервер, переглядати рецепти та використовувати /ah без кіків. Універсальна сумісність не підтверджена. Поточна версія — alpha.
+
+### Авторство й ліцензія
+
+- [itDrim](https://www.twitch.tv/itdrim) — засновник, власник і керівник форку, визначення напряму розвитку та тестування в грі.
+- [shedaniel та спільнота REI](https://github.com/shedaniel/RoughlyEnoughItems) — автори оригінального коду й ресурсів (MIT).
+- Виправлення ізоляції тегів адаптовано з PR #2125 NineOfGaming; зазначення JEI/mezz збережено в коді.
+
+Розробка змін форку, перекладів та документації здійснюється із суттєвою допомогою генеративного ШІ. Оригінальне авторство та ліцензійні повідомлення збережені. Проєкт не є офіційною версією REI та не заявляє про схвалення його автора.

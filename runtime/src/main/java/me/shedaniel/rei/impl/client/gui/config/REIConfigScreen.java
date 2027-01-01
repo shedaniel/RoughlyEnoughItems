@@ -137,6 +137,8 @@ public class REIConfigScreen extends me.shedaniel.rei.impl.client.gui.screen.REI
         super.init();
         this.widgets.clear();
         this.widgets.add(Widgets.createLabel(new Point(width / 2, 12), this.title));
+        this.widgets.add(Widgets.createButton(new Rectangle(width - 76, 6, 68, 20), Component.translatable("text.drimsrecipes.about"))
+                .onClick(button -> Minecraft.getInstance().setScreenAndShow(new me.shedaniel.rei.impl.client.gui.credits.CreditsScreen(this))));
         int sideWidth = (int) Math.round(width / 4.2);
         if (this.searching) {
             this.widgets.add(Widgets.createButton(new Rectangle(8, 32, sideWidth, 20), literal("↩ ").append(translatable("gui.back")))

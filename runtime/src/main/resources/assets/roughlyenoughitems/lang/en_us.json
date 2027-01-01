@@ -520,5 +520,6 @@
   "rule.roughlyenoughitems.filtering.hide.tag.subtitle": "Filter entries by 'c:hidden_from_recipe_viewers'. This is not configurable here.",
   "config.rei.options.cheats.feature_enabled": "Enable item cheat feature",
   "config.rei.options.cheats.feature_enabled.desc": "Allows the item cheat mode to be activated. When disabled, shortcuts and item grant/delete actions are blocked. Server permissions still apply. Weather, time and game mode controls are independent.",
-  "text.drimsrecipes.fork_author": "Fork author: "
+  "text.drimsrecipes.fork_author": "Fork author: ",
+  "text.drimsrecipes.about": "About"
 }
