@@ -104,6 +104,7 @@ public interface AllREIConfigGroups {
     OptionGroup SEARCH_ADVANCED = make("search.advanced")
             .add(ASYNC_SEARCH);
     OptionGroup CHEATS_CHEATS = make("cheats.cheats")
+            .add(CHEAT_FEATURE_ENABLED)
             .add(CHEATS_MODE)
             .add(CHEATS_METHOD)
             .add(CHEATS_AMOUNT);

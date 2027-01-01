@@ -126,7 +126,7 @@ public class ClientHelperImpl implements ClientHelper {
     }
     
     public boolean canDeleteItems() {
-        return hasPermissionToUsePackets() || Minecraft.getInstance().player.hasInfiniteMaterials();
+        return isCheating() && (hasPermissionToUsePackets() || Minecraft.getInstance().player.hasInfiniteMaterials());
     }
     
     @Override
@@ -194,6 +194,7 @@ public class ClientHelperImpl implements ClientHelper {
     
     @Override
     public boolean tryCheatingEntry(EntryStack<?> stack) {
+        if (!isCheating()) return false;
         if (stack.getType() != VanillaEntryTypes.ITEM)
             return false;
         EntryStack<ItemStack> entry = (EntryStack<ItemStack>) stack;
@@ -241,6 +242,7 @@ public class ClientHelperImpl implements ClientHelper {
     
     @Override
     public boolean tryCheatingEntryTo(EntryStack<?> e, int hotbarSlotId) {
+        if (!isCheating()) return false;
         if (e.getType() != VanillaEntryTypes.ITEM)
             return false;
         EntryStack<ItemStack> entry = (EntryStack<ItemStack>) e;

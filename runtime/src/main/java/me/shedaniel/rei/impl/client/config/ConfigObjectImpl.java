@@ -70,18 +70,18 @@ public class ConfigObjectImpl implements ConfigObject, ConfigData {
     
     @Override
     public boolean isCheating() {
-        return basics.cheating == CheatingMode.ON || (basics.cheating == CheatingMode.WHEN_CREATIVE && Minecraft.getInstance().gameMode != null
-                && Minecraft.getInstance().gameMode.getPlayerMode() == GameType.CREATIVE);
+        return basics.cheatFeatureEnabled && (basics.cheating == CheatingMode.ON || (basics.cheating == CheatingMode.WHEN_CREATIVE && Minecraft.getInstance().gameMode != null
+                && Minecraft.getInstance().gameMode.getPlayerMode() == GameType.CREATIVE));
     }
     
     @Override
     public void setCheating(boolean cheating) {
-        basics.cheating = cheating ? CheatingMode.ON : CheatingMode.OFF;
+        if (basics.cheatFeatureEnabled) basics.cheating = cheating ? CheatingMode.ON : CheatingMode.OFF;
     }
     
     @Override
     public CheatingMode getCheatingMode() {
-        return basics.cheating;
+        return basics.cheatFeatureEnabled ? basics.cheating : CheatingMode.OFF;
     }
     
     @Override
@@ -587,6 +587,7 @@ public class ConfigObjectImpl implements ConfigObject, ConfigData {
         public List<FavoriteEntry> favorites = new ArrayList<>();
         public List<FavoriteEntry> hiddenFavorites = new ArrayList<>();
         public List<CompoundTag> displayHistory = new ArrayList<>();
+        public boolean cheatFeatureEnabled = false;
         public CheatingMode cheating = CheatingMode.OFF;
         public boolean favoritesEnabled = true;
         public boolean reduceMotion = false;

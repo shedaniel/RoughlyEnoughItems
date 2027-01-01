@@ -280,7 +280,6 @@
   "config.rei.options.appearance.append_favorites_hint": "Append Favorites Hint",
   "config.rei.options.appearance.append_favorites_hint.desc": "Shows a hint on how to favorite an entry, or a recipe.",
   "config.rei.options.groups.appearance.advanced": "Advanced",
-  "config.rei.options.appearance.rainbow": "Rainbow o(〒﹏〒)o",
   "config.rei.options.groups.input.keybinds": "Keybinds",
   "config.rei.options.input.recipe": "View Recipes",
   "config.rei.options.input.usage": "View Usages",
@@ -518,5 +517,7 @@
   "rule.roughlyenoughitems.filtering.basic": "Basic Plugin Filtering",
   "rule.roughlyenoughitems.filtering.basic.subtitle": "Filter entries by Drim's Recipes plugins. This is not configurable here.",
   "rule.roughlyenoughitems.filtering.hide.tag": "Tag Filtering",
-  "rule.roughlyenoughitems.filtering.hide.tag.subtitle": "Filter entries by 'c:hidden_from_recipe_viewers'. This is not configurable here."
+  "rule.roughlyenoughitems.filtering.hide.tag.subtitle": "Filter entries by 'c:hidden_from_recipe_viewers'. This is not configurable here.",
+  "config.rei.options.cheats.feature_enabled": "Enable item cheat feature",
+  "config.rei.options.cheats.feature_enabled.desc": "Allows the item cheat mode to be activated. When disabled, shortcuts and item grant/delete actions are blocked. Server permissions still apply. Weather, time and game mode controls are independent."
 }

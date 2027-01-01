@@ -238,6 +238,10 @@ public interface AllREIConfigOptions {
             .enumOptions();
     CompositeOption<Boolean> ASYNC_SEARCH = make("search.async_search", i -> i.advanced.search.asyncSearch, (i, v) -> i.advanced.search.asyncSearch = v)
             .enabledDisabled();
+    CompositeOption<Boolean> CHEAT_FEATURE_ENABLED = make("cheats.feature_enabled", i -> i.basics.cheatFeatureEnabled, (i, v) -> {
+        i.basics.cheatFeatureEnabled = v;
+        if (!v) i.basics.cheating = CheatingMode.OFF;
+    }).enabledDisabled();
     CompositeOption<CheatingMode> CHEATS_MODE = make("cheats.mode", i -> i.basics.cheating, (i, v) -> i.basics.cheating = v)
             .enumOptions();
     CompositeOption<ItemCheatingStyle> CHEATS_METHOD = make("cheats.method", i -> i.basics.cheatingStyle, (i, v) -> i.basics.cheatingStyle = v)

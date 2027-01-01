@@ -305,7 +305,6 @@
   "config.rei.options.appearance.append_favorites_hint": "Підказка про обране",
   "config.rei.options.appearance.append_favorites_hint.desc": "Показує, як додати предмет або рецепт до обраного.",
   "config.rei.options.groups.appearance.advanced": "Розширені",
-  "config.rei.options.appearance.rainbow": "Веселка o(〒﹏〒)o",
   "config.rei.options.groups.input.keybinds": "Клавіші",
   "config.rei.options.input.recipe": "Перегляд рецептів",
   "config.rei.options.input.usage": "Перегляд використання",
@@ -518,5 +517,7 @@
   "config.rei.texts.requires_level": "Спочатку зайдіть у світ!",
   "config.roughlyenoughitems.configureCategories.title": "Налаштування категорій",
   "config.roughlyenoughitems.configureCategories.visibility.true": "Увімкнено",
-  "config.roughlyenoughitems.configureCategories.visibility.false": "Вимкнено"
+  "config.roughlyenoughitems.configureCategories.visibility.false": "Вимкнено",
+  "config.rei.options.cheats.feature_enabled": "Дозволити режим видачі предметів",
+  "config.rei.options.cheats.feature_enabled.desc": "Дозволяє активувати режим видачі предметів. Якщо вимкнено, швидкі клавіші, видача та видалення предметів блокуються. Права сервера залишаються чинними. Керування погодою, часом і режимом гри незалежне."
 }

@@ -98,7 +98,7 @@ public class ConfigButtonWidget {
                 ToggleMenuEntry.of(Component.translatable("text.rei.cheating"),
                         config::isCheating,
                         config::setCheating
-                ),
+                ).withActive(() -> config.basics.cheatFeatureEnabled),
                 new EmptyMenuEntry(4),
                 new TextMenuEntry(() -> {
                     if (!ClientHelper.getInstance().isCheating())
