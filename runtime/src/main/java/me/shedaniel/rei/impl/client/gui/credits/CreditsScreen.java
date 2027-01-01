@@ -101,7 +101,7 @@ public class CreditsScreen extends me.shedaniel.rei.impl.client.gui.screen.REISc
             );
         }).collect(Collectors.toList());
         int i = width - 80 - 6;
-        for (String line : String.format("§lDrim's Recipes (v%s)\n§7Originally a fork for Almost Enough Items.\n\n§lLanguage Translation\n%s\n\n§lLicense\n§7Drim's Recipes includes code from Roughly Enough Items and is licensed under MIT.", Platform.getMod("drimsrecipes").getVersion(), "%translators%").split("\n"))
+        for (String line : String.format("§lDrim's Recipes (v%s)\n§7Fork founder and maintainer: itDrim.\n§7Based on Roughly Enough Items by shedaniel and contributors.\n§7Fork development assisted by generative AI.\n\n§lLanguage Translation\n%s\n\n§lLicense\n§7Drim's Recipes includes code from Roughly Enough Items and is licensed under MIT.", Platform.getMod("drimsrecipes").getVersion(), "%translators%").split("\n"))
             if (line.equalsIgnoreCase("%translators%")) {
                 if (exception[0] != null) {
                     entryListWidget.creditsAddEntry(new TextCreditsItem(Component.literal("Failed to get translators: " + exception[0].toString())));
@@ -127,9 +127,9 @@ public class CreditsScreen extends me.shedaniel.rei.impl.client.gui.screen.REISc
                 }
             } else entryListWidget.creditsAddEntry(new TextCreditsItem(Component.literal(line)));
         entryListWidget.creditsAddEntry(new TextCreditsItem(Component.empty()));
-        entryListWidget.creditsAddEntry(new CreditsEntryListWidget.LinkItem(Component.literal("Visit the project at GitHub."), "https://www.github.com/shedaniel/RoughlyEnoughItems", entryListWidget.getItemWidth(), false));
-        entryListWidget.creditsAddEntry(new CreditsEntryListWidget.LinkItem(Component.literal("Visit the project page at CurseForge."), "https://www.curseforge.com/minecraft/mc-mods/roughly-enough-items", entryListWidget.getItemWidth(), false));
-        entryListWidget.creditsAddEntry(new CreditsEntryListWidget.LinkItem(Component.literal("Support the project via Patreon!"), "https://patreon.com/shedaniel", entryListWidget.getItemWidth(), true));
+        entryListWidget.creditsAddEntry(new CreditsEntryListWidget.LinkItem(Component.literal("Drim's Recipes on GitHub."), "https://github.com/skroll420/RoughlyEnoughItems/tree/drims-recipes-26.3", entryListWidget.getItemWidth(), false));
+        entryListWidget.creditsAddEntry(new CreditsEntryListWidget.LinkItem(Component.literal("Original REI project on CurseForge."), "https://www.curseforge.com/minecraft/mc-mods/roughly-enough-items", entryListWidget.getItemWidth(), false));
+        entryListWidget.creditsAddEntry(new CreditsEntryListWidget.LinkItem(Component.literal("Support the original REI author on Patreon."), "https://patreon.com/shedaniel", entryListWidget.getItemWidth(), true));
         entryListWidget.creditsAddEntry(new TextCreditsItem(Component.empty()));
         addRenderableWidget(buttonDone = new Button.Plain(width / 2 - 100, height - 26, 200, 20, Component.translatable("gui.done"), button -> openPrevious(), Supplier::get) {});
     }

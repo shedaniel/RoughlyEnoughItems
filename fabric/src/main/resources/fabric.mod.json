@@ -5,8 +5,18 @@
   "description": "A client-local recipe viewer for Minecraft, derived from Roughly Enough Items (REI).",
   "version": "${version}",
   "authors": [
-    "itDrim",
-    "shedaniel"
+    {
+      "name": "itDrim (fork founder & maintainer)",
+      "contact": {
+        "homepage": "https://github.com/skroll420"
+      }
+    },
+    {
+      "name": "shedaniel (original REI author)",
+      "contact": {
+        "homepage": "https://github.com/shedaniel/RoughlyEnoughItems"
+      }
+    }
   ],
   "contact": {
     "homepage": "https://github.com/skroll420/RoughlyEnoughItems",

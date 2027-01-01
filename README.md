@@ -2,6 +2,12 @@
 
 An experimental Minecraft 26.3 Fabric recipe viewer maintained by itDrim, derived from [Roughly Enough Items (REI)](https://github.com/shedaniel/RoughlyEnoughItems/tree/26.3).
 
+## Project leadership
+
+- **itDrim** — founder, owner and maintainer of the Drim's Recipes fork; project direction and in-game testing.
+- **shedaniel and REI contributors** — authors of the original Roughly Enough Items code and assets.
+- The fork's modifications have been developed with substantial generative AI assistance, as disclosed below.
+
 ## Features
 
 - REI's inventory overlay, search, favorites and configurable recipe screens.
