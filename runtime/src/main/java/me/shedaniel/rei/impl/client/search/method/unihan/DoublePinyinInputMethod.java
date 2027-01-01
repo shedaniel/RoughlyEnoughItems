@@ -74,7 +74,7 @@ public class DoublePinyinInputMethod extends PinyinInputMethod {
     
     @Override
     protected void write() {
-        Path path = Platform.getConfigFolder().resolve("roughlyenoughitems/pinyin_double.properties");
+        Path path = Platform.getConfigFolder().resolve("drimsrecipes/pinyin_double.properties");
         Properties properties = new Properties();
         properties.put("Converter", Converters.CONVERTERS.inverse().get(this.converter));
         try (OutputStream stream = Files.newOutputStream(path, StandardOpenOption.TRUNCATE_EXISTING, StandardOpenOption.CREATE)) {
