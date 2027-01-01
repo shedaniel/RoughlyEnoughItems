@@ -1,32 +1,33 @@
 {
   "schemaVersion": 1,
-  "id": "roughlyenoughitems",
-  "name": "Roughly Enough Items",
-  "description": "Clean and Customizable.",
+  "id": "drimsrecipes",
+  "name": "Drim's Recipes",
+  "description": "A REI-based recipe viewer with a client-side local recipe catalog.",
   "version": "${version}",
   "authors": [
+    "itDrim",
     "shedaniel"
   ],
   "contact": {
-    "homepage": "https://www.curseforge.com/minecraft/mc-mods/roughly-enough-items",
-    "sources": "https://github.com/shedaniel/RoughlyEnoughItems",
-    "issues": "https://github.com/shedaniel/RoughlyEnoughItems/issues"
+    "homepage": "https://github.com/skroll420/RoughlyEnoughItems",
+    "sources": "https://github.com/skroll420/RoughlyEnoughItems",
+    "issues": "https://github.com/skroll420/RoughlyEnoughItems/issues"
   },
   "license": "MIT",
   "icon": "icon.png",
   "environment": "*",
   "entrypoints": {
     "main": [
-        "me.shedaniel.rei.impl.init.RoughlyEnoughItemsInitializer::onInitialize"
+      "me.shedaniel.rei.impl.init.RoughlyEnoughItemsInitializer::onInitialize"
     ],
     "client": [
       "me.shedaniel.rei.fabric.RoughlyEnoughItemsFabric",
-        "me.shedaniel.rei.impl.init.RoughlyEnoughItemsInitializer::onInitializeClient"
+      "me.shedaniel.rei.impl.init.RoughlyEnoughItemsInitializer::onInitializeClient"
     ],
     "rei_common": [
       "me.shedaniel.rei.plugin.common.DefaultPlugin",
       "me.shedaniel.rei.plugin.common.runtime.DefaultRuntimePlugin"
-    ], 
+    ],
     "rei_client": [
       "me.shedaniel.rei.plugin.client.DefaultClientPlugin",
       "me.shedaniel.rei.plugin.client.runtime.DefaultClientRuntimePlugin",
@@ -38,37 +39,93 @@
     "rei.mixins.json"
   ],
   "custom": {
-    "rei:translators": {
+    "drimsrecipes:translators": {
       "English": [
         {
           "name": "shedaniel",
           "proofreader": true
         }
       ],
-      "Japanese": ["swordglowsblue", "hinataaki", "LiuTed", "wolf0023"],
+      "Japanese": [
+        "swordglowsblue",
+        "hinataaki",
+        "LiuTed",
+        "wolf0023"
+      ],
       "Chinese Simplified": [
-        "XuyuEre", "shedaniel", "SciUniv_Moring", "Takakura-Anri", "liushuyu", "lkxian17084", "MynameisTT", "detiam", "Snapshot_light", "JerryHan", "WarrenWN",
-        "Lograthmic", "LiuTed", "judema", "SmallMAZ", "ChengBing", "HCIO", "WeiHengYi"
+        "XuyuEre",
+        "shedaniel",
+        "SciUniv_Moring",
+        "Takakura-Anri",
+        "liushuyu",
+        "lkxian17084",
+        "MynameisTT",
+        "detiam",
+        "Snapshot_light",
+        "JerryHan",
+        "WarrenWN",
+        "Lograthmic",
+        "LiuTed",
+        "judema",
+        "SmallMAZ",
+        "ChengBing",
+        "HCIO",
+        "WeiHengYi"
       ],
       "Chinese Traditional": [
-        "hugoalh", "gxy17886", {
+        "hugoalh",
+        "gxy17886",
+        {
           "name": "shedaniel",
           "proofreader": true
-        }, "961111ray", "s36845283", "sileence114"
+        },
+        "961111ray",
+        "s36845283",
+        "sileence114"
       ],
       "Chinese Traditional Hong Kong": [
         {
           "name": "shedaniel",
           "proofreader": true
-        }, "timo301105", "Limeboy0603"
+        },
+        "timo301105",
+        "Limeboy0603"
       ],
       "French": [
-        "Yanis48", "Koockies", "dagdar", "samnamstyle123", "Hugman76", "AdriaAyl", "schlaft", "YanisBft", "jean.jarno", "Juknum",
-        "JustSky", "Myuui"
+        "Yanis48",
+        "Koockies",
+        "dagdar",
+        "samnamstyle123",
+        "Hugman76",
+        "AdriaAyl",
+        "schlaft",
+        "YanisBft",
+        "jean.jarno",
+        "Juknum",
+        "JustSky",
+        "Myuui"
       ],
       "German": [
-        "MelanX", "guntram7", "tabmeier12", "Siphalor", "M-S-72", "SirClaver", "bugginggg", "wohlhabend", "Eiim", "valoeghese", "luro02", "MrPiggo",
-        "firippukun", "ProManu09", "HeikoHDE", "Slav_Anime_Blin", "maunben", "Mari_023", "cctitan53", "Jummit"
+        "MelanX",
+        "guntram7",
+        "tabmeier12",
+        "Siphalor",
+        "M-S-72",
+        "SirClaver",
+        "bugginggg",
+        "wohlhabend",
+        "Eiim",
+        "valoeghese",
+        "luro02",
+        "MrPiggo",
+        "firippukun",
+        "ProManu09",
+        "HeikoHDE",
+        "Slav_Anime_Blin",
+        "maunben",
+        "Mari_023",
+        "cctitan53",
+        "Jummit"
       ],
       "Estonian": [
         {
@@ -76,44 +133,121 @@
           "proofreader": true
         }
       ],
-      "Portuguese": ["thiagokenis", "KewaiiGamer", "manuel.canhoto"],
+      "Portuguese": [
+        "thiagokenis",
+        "KewaiiGamer",
+        "manuel.canhoto"
+      ],
       "Portuguese Brazilian": [
-        "thiagokenis", "joaoh1", "yuriob262", "Pinkstyles", "felipemk67", "Stevolaff", "stann0x", "_ImKing", "filipesn1512", {
+        "thiagokenis",
+        "joaoh1",
+        "yuriob262",
+        "Pinkstyles",
+        "felipemk67",
+        "Stevolaff",
+        "stann0x",
+        "_ImKing",
+        "filipesn1512",
+        {
           "name": "Maneschy",
           "proofreader": true
         },
-        "zLuket", "MathrusRibeiro0770"
+        "zLuket",
+        "MathrusRibeiro0770"
       ],
       "LOLCAT": [
         {
           "name": "shedaniel",
           "proofreader": true
-        }, "RaxedMC", "lkxian17084"
+        },
+        "RaxedMC",
+        "lkxian17084"
       ],
       "Upside Down English": [
         {
           "name": "shedaniel",
           "proofreader": true
-        }, "magnusk28", "scarzdz"
+        },
+        "magnusk28",
+        "scarzdz"
       ],
-      "Bulgarian": ["geniiii", "Dremski"],
+      "Bulgarian": [
+        "geniiii",
+        "Dremski"
+      ],
       "Russian": [
         {
           "name": "alicecarroll",
           "proofreader": true
         },
-        "MrYonter", "kwmika1girl", "LimyChitou", "Great_Manalal", "s3rbug", "TheByKotik", "ebogish", "xqr.", "scarzdz", "JCat", "map788", "kyrtion", "CanslerW",
-        "MinerChAI", "nef1k", "Romz24", "zhesnyovskyy", "FormerlyAndying", "aiexz", "parkurnic", "axelBaher", "Martden", "CherryBloom"
+        "MrYonter",
+        "kwmika1girl",
+        "LimyChitou",
+        "Great_Manalal",
+        "s3rbug",
+        "TheByKotik",
+        "ebogish",
+        "xqr.",
+        "scarzdz",
+        "JCat",
+        "map788",
+        "kyrtion",
+        "CanslerW",
+        "MinerChAI",
+        "nef1k",
+        "Romz24",
+        "zhesnyovskyy",
+        "FormerlyAndying",
+        "aiexz",
+        "parkurnic",
+        "axelBaher",
+        "Martden",
+        "CherryBloom"
       ],
-      "Polish": ["mikolajkazmierczak", "Piteriuz", "BeetMacol", "Sebuniasty", "agarman12345", "ArtSnail", "K0RR"],
-      "Norwegian": ["CanslerW"],
-      "Turkish": ["NOYB", "ege_e", "Winnerxl", "MrEnoX"],
-      "Ukrainian": ["bilchuk.radomyr"],
-      "Spanish": ["jeremysolis33", "acookienot", "The_Biome", "itzsara200707", "Ekain06", "DEStruyyec", "holakasecabra"],
-      "Italian": ["luciobortoletto", "b.carmelo.92"],
-      "Czech": ["stanik123"],
-      "Danish": ["ChristianLW"],
-      "Hebrew": ["avivyona", "OddedC"]
+      "Polish": [
+        "mikolajkazmierczak",
+        "Piteriuz",
+        "BeetMacol",
+        "Sebuniasty",
+        "agarman12345",
+        "ArtSnail",
+        "K0RR"
+      ],
+      "Norwegian": [
+        "CanslerW"
+      ],
+      "Turkish": [
+        "NOYB",
+        "ege_e",
+        "Winnerxl",
+        "MrEnoX"
+      ],
+      "Ukrainian": [
+        "bilchuk.radomyr"
+      ],
+      "Spanish": [
+        "jeremysolis33",
+        "acookienot",
+        "The_Biome",
+        "itzsara200707",
+        "Ekain06",
+        "DEStruyyec",
+        "holakasecabra"
+      ],
+      "Italian": [
+        "luciobortoletto",
+        "b.carmelo.92"
+      ],
+      "Czech": [
+        "stanik123"
+      ],
+      "Danish": [
+        "ChristianLW"
+      ],
+      "Hebrew": [
+        "avivyona",
+        "OddedC"
+      ]
     }
   },
   "depends": {
