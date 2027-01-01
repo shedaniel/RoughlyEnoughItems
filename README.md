@@ -1,101 +1,23 @@
-# Roughly Enough Items
-https://minecraft.curseforge.com/projects/roughly-enough-items <br>
-Roughly Enough Items is a mod to view Items and Recipes for Minecraft 1.13 - 1.18, supporting mod loaders from Forge, Rift to Fabric.
------
+# Drim's Recipes
 
-[Help translate REI on Crowdin!](https://crowdin.com/project/roughly-enough-items)
+Drim's Recipes is a Minecraft 26.3 Fabric recipe viewer based on [Roughly Enough Items (REI)](https://github.com/shedaniel/RoughlyEnoughItems). It retains REI's inventory overlay, item list, recipe screens, search, favorites, and configuration system.
 
-![](https://i.imgur.com/eQsWDrM.png)
+## What's different
 
-![](https://i.imgur.com/OcOQLip.png)
+- Client-local recipe fallback is enabled by default (`ForceLocalRecipesMode.ALWAYS`) so the client can build recipe displays from locally available vanilla and installed-mod data packs even when a multiplayer server does not send the full recipe book.
+- Server-provided recipe displays can still be received and deduplicated against local entries.
+- Drim's Recipes uses its own Fabric mod id (`drimsrecipes`) and its own configuration folder (`config/drimsrecipes`).
 
-This mod is both client sided and server sided.
+## Limitations
 
-# Maven
-Firstly, add my Maven repository (If you already have the architectury maven, you don't need to do this, they are the same repo)
-```gradle
-repositories {
-    maven { url "https://maven.shedaniel.me" }
-}
-```
+Local fallback can only display recipes available in the client's own data packs and registries. Server-only plugin recipes or custom server datapacks not present on the client cannot be reconstructed without server support or an exported recipe pack. Local display does not guarantee that the server will allow crafting or brewing.
 
-## Choosing the correct artifact to depend on
-### Fabric
-REI recommends you to declare a compile dependency on REI's API, and a runtime dependency on REI's full package.
-```gradle
-dependencies {
-    modCompileOnly "me.shedaniel:RoughlyEnoughItems-api-fabric:VERSION"
-    modRuntimeOnly "me.shedaniel:RoughlyEnoughItems-fabric:VERSION"
-}
-```
+## Build
 
-Additionally, if you want to interact with the builtin plugins, you may declare a compile dependency on it as well.
-```gradle
-dependencies {
-    modCompileOnly "me.shedaniel:RoughlyEnoughItems-default-plugin-fabric:VERSION"
-}
-```
+Use Java 25 and run `gradlew.bat :fabric:build`. The Fabric jar is produced under `fabric/build/libs/`.
 
-### Forge (ForgeGradle)
-REI recommends you to just depend on REI's full package.
-```gradle
-dependencies {
-    implementation fg.deobf("me.shedaniel:RoughlyEnoughItems-forge:VERSION")
-}
-```
+## Attribution and license
 
-### Forge (Architectury Loom)
-REI recommends you to declare a compile dependency on REI's API, and a runtime dependency on REI's full package.
-```gradle
-dependencies {
-    modCompileOnly "me.shedaniel:RoughlyEnoughItems-api-forge:VERSION"
-    modRuntimeOnly "me.shedaniel:RoughlyEnoughItems-forge:VERSION"
-}
-```
+Drim's Recipes is a modified fork of Roughly Enough Items by shedaniel. The original MIT license and copyright notices are retained in source files and in `LICENSE`. Drim's Recipes changes are maintained in this fork by itDrim.
 
-Additionally, if you want to interact with the builtin plugins, you may declare a compile dependency on it as well.
-```gradle
-dependencies {
-    modCompileOnly "me.shedaniel:RoughlyEnoughItems-default-plugin-forge:VERSION"
-}
-```
-
-### Architectury
-REI recommends you to declare a compile dependency on REI's common API, and declare the full package on the individual platform's subprojects.
-```gradle
-// Common
-dependencies {
-    modCompileOnly "me.shedaniel:RoughlyEnoughItems-api:VERSION"
-}
-
-// Fabric
-dependencies {
-    modRuntimeOnly "me.shedaniel:RoughlyEnoughItems-fabric:VERSION"
-}
-
-// Forge
-dependencies {
-    modRuntimeOnly "me.shedaniel:RoughlyEnoughItems-forge:VERSION"
-}
-```
-
-Additionally, if you want to interact with the builtin plugins, you may declare a compile dependency on it as well.
-```gradle
-// Common
-dependencies {
-    modCompileOnly "me.shedaniel:RoughlyEnoughItems-default-plugin:VERSION"
-}
-```
-
-### List of artifacts
-- **me.shedaniel:RoughlyEnoughItems-api**: REI API for Architectury Common
-- **me.shedaniel:RoughlyEnoughItems-default-plugin**: REI Default Plugin for Architectury Common
-- **me.shedaniel:RoughlyEnoughItems-runtime**: REI Runtime for Architectury Common
-- **me.shedaniel:RoughlyEnoughItems-api-fabric**: REI API for Fabric
-- **me.shedaniel:RoughlyEnoughItems-default-plugin-fabric**: REI Default Plugin for Fabric
-- **me.shedaniel:RoughlyEnoughItems-runtime-fabric**: REI Runtime for Fabric
-- **me.shedaniel:RoughlyEnoughItems-api-forge**: REI API for Forge
-- **me.shedaniel:RoughlyEnoughItems-default-plugin-forge**: REI Default Plugin for Forge
-- **me.shedaniel:RoughlyEnoughItems-runtime-forge**: REI Runtime for Forge
-- **me.shedaniel:RoughlyEnoughItems-fabric**: Full REI for Fabric
-- **me.shedaniel:RoughlyEnoughItems-forge**: Full REI for Forge
+Original project: https://github.com/shedaniel/RoughlyEnoughItems
