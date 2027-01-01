@@ -362,6 +362,11 @@ public class DefaultClientPlugin implements REIClientPlugin, BuiltinClientPlugin
                 .fill(DefaultAnvilDisplay::new);
         registry.beginFiller(BrewingRecipe.class)
                 .fill(DefaultBrewingDisplay::new);
+        // Brewing recipes do not need a server recipe-book display to be viewed locally.
+        registry.beginFiller(net.minecraft.world.item.crafting.RecipeHolder.class)
+                .filter(holder -> holder.value() instanceof net.minecraft.world.item.crafting.BrewingRecipe)
+                .fill(holder -> new DefaultBrewingDisplay(
+                        (net.minecraft.world.item.crafting.RecipeHolder<net.minecraft.world.item.crafting.BrewingRecipe>) holder));
         registry.beginFiller(TagKey.class)
                 .fill(tagKey -> {
                     if (tagKey.isFor(Registries.ITEM)) {
