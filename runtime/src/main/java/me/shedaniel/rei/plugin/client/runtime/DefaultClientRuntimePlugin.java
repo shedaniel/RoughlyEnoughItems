@@ -181,7 +181,7 @@ public class DefaultClientRuntimePlugin implements REIClientPlugin {
     @Override
     public void registerInputMethods(InputMethodRegistry registry) {
         registry.add(DefaultInputMethod.ID, DefaultInputMethod.INSTANCE);
-        UniHanManager manager = new UniHanManager(Platform.getConfigFolder().resolve("roughlyenoughitems/unihan.zip"));
+        UniHanManager manager = new UniHanManager(Platform.getConfigFolder().resolve("drimsrecipes/unihan.zip"));
         registry.add(Identifier.parse("rei:pinyin"), new PinyinInputMethod(manager));
         registry.add(Identifier.parse("rei:jyutping"), new JyutpingInputMethod(manager));
         registry.add(Identifier.parse("rei:bomopofo"), new BomopofoInputMethod(manager));
