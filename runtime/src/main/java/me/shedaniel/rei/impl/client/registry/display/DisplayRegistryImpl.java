@@ -193,7 +193,7 @@ public class DisplayRegistryImpl extends AbstractDisplayRegistry<REIClientPlugin
     }
     
     public void addRecipes(List<RecipeDisplayEntry> entries) {
-        removeFallbackRecipes(entries.stream().map(RecipeDisplayEntry::id).collect(Collectors.toSet()));
+        // Server recipe IDs are connection-scoped; never remove local displays by numeric ID.
         Stopwatch stopwatch = Stopwatch.createStarted();
         int lastSize = size();
         if (!fillers().isEmpty()) {
@@ -225,7 +225,7 @@ public class DisplayRegistryImpl extends AbstractDisplayRegistry<REIClientPlugin
                 }
                 try {
                     ClientFallbackOrigin origin = new ClientFallbackOrigin(entry.id());
-                    for (Display display : tryFillDisplay(entry.display(), DisplayAdditionReason.RECIPE_MANAGER, DisplayAdditionReason.withId(entry.id()))) {
+                    for (Display display : tryFillDisplay(entry.display(), DisplayAdditionReason.RECIPE_MANAGER)) {
                         add(display, origin);
                     }
                 } catch (Throwable e) {
