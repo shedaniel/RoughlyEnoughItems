@@ -44,7 +44,7 @@ public final class IssuesDetector {
     }
     
     public static void detect() {
-        File reiConfigFolder = Platform.getConfigFolder().resolve("roughlyenoughitems").toFile();
+        File reiConfigFolder = Platform.getConfigFolder().resolve("drimsrecipes").toFile();
         for (Triple<BooleanSupplier, String, String> issue : ISSUES) {
             if (issue.getLeft().getAsBoolean()) {
                 if (issue.getMiddle() != null) {
