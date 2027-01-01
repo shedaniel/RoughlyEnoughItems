@@ -72,7 +72,7 @@ public final class ClientRecipeFallback {
      * ({@code ClientRecipeUpdateEvent.ADD}). Used to avoid double-counting recipes
      * that both the server and the local fallback provide.
      */
-    private static final Set<RecipeDisplayId> serverProvidedIds = ConcurrentHashMap.newKeySet();
+
 
     /**
      * Bumped whenever the player joins/leaves a world, so async loads or cached
@@ -120,7 +120,7 @@ public final class ClientRecipeFallback {
         cachedEntries = null;
         loading = false;
         receivedServerDisplaySync = false;
-        serverProvidedIds.clear();
+
     }
 
     /**
@@ -130,26 +130,11 @@ public final class ClientRecipeFallback {
      * don't render duplicates.
      */
     public static void onServerRecipeBookAdd(List<RecipeDisplayId> ids) {
-        if (ids.isEmpty()) {
-            return;
-        }
-        boolean hadInjected = cachedEntriesForCurrentConnection() != null;
-        serverProvidedIds.addAll(ids);
-        if (hadInjected && shouldInject()) {
-            Set<RecipeDisplayId> newlyAdded = Set.copyOf(ids);
-            try {
-                DisplayRegistry registry = DisplayRegistry.getInstance();
-                if (registry instanceof DisplayRegistryImpl impl) {
-                    impl.addJob(() -> impl.removeFallbackRecipes(newlyAdded));
-                }
-            } catch (Throwable throwable) {
-                InternalLogger.getInstance().error("[Local Recipes] Failed to remove overlapping fallback displays after server recipe add", throwable);
-            }
-        }
+        // The server's numeric recipe IDs are unrelated to our local recipe manager.
     }
 
     public static void onServerRecipeBookRemove(Set<RecipeDisplayId> ids) {
-        serverProvidedIds.removeAll(ids);
+        // Server recipe-book updates must not invalidate the local recipe catalog.
     }
 
     /**
@@ -187,7 +172,9 @@ public final class ClientRecipeFallback {
         registry.addFallbackRecipes(entries.displays(), Set.of());
         for (RecipeHolder<?> holder : entries.brewing()) {
             try {
-                registry.add(holder);
+                for (var display : registry.tryFillDisplay(holder)) {
+                    registry.add(display, new DisplayRegistryImpl.ClientFallbackOrigin(null));
+                }
             } catch (Throwable throwable) {
                 InternalLogger.getInstance().error("[Local Recipes] Failed to fill brewing recipe " + holder.id(), throwable);
             }
@@ -227,11 +214,11 @@ public final class ClientRecipeFallback {
                         InternalLogger.getInstance().error("[Local Recipes] Failed to load recipes from client data packs", throwable);
                     }
                     Minecraft.getInstance().execute(() -> {
-                        loading = false;
                         // Discard if the world changed or the connection was replaced while loading.
                         if (gen != generation || Minecraft.getInstance().getConnection() != connection) {
                             return;
                         }
+                        loading = false;
                         cachedEntries = entries != null ? entries : new LocalRecipeData(List.of(), List.of());
                         loadedConnection = connection;
                         if (shouldInject()) {
