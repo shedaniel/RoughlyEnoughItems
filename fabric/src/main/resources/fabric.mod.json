@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "drimsrecipes",
   "name": "Drim's Recipes",
-  "description": "A REI-based recipe viewer with a client-side local recipe catalog.",
+  "description": "A client-local recipe viewer for Minecraft, derived from Roughly Enough Items (REI).",
   "version": "${version}",
   "authors": [
     "itDrim",
@@ -10,11 +10,10 @@
   ],
   "contact": {
     "homepage": "https://github.com/skroll420/RoughlyEnoughItems",
-    "sources": "https://github.com/skroll420/RoughlyEnoughItems",
+    "sources": "https://github.com/skroll420/RoughlyEnoughItems/tree/drims-recipes-26.3",
     "issues": "https://github.com/skroll420/RoughlyEnoughItems/issues"
   },
   "license": "MIT",
-  "icon": "icon.png",
   "environment": "*",
   "entrypoints": {
     "main": [

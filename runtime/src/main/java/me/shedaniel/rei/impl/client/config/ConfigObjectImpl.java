@@ -613,19 +613,19 @@ public class ConfigObjectImpl implements ConfigObject, ConfigData {
     public static class Appearance {
         public DisplayScreenType recipeScreenType = DisplayScreenType.UNSET;
         @Comment("Declares the appearance of REI windows.")
-        public AppearanceTheme theme = AppearanceTheme.LIGHT;
+        public AppearanceTheme theme = AppearanceTheme.DARK;
         public Layout layout = new Layout();
         @Comment("Declares the appearance of recipe's border.")
         public RecipeBorderType recipeBorder = RecipeBorderType.DEFAULT;
         @Comment("Declares whether entry panel is scrolled.")
-        public boolean scrollingEntryListWidget = false;
+        public boolean scrollingEntryListWidget = true;
         @Comment("Declares whether entry panel should be invisible when not searching")
-        public boolean hideEntryPanelIfIdle = false;
+        public boolean hideEntryPanelIfIdle = true;
         public boolean rainbow = false;
         
         public static class Layout {
             @Comment("Declares the position of the search field.")
-            public SearchFieldLocation searchFieldLocation = SearchFieldLocation.CENTER;
+            public SearchFieldLocation searchFieldLocation = SearchFieldLocation.BOTTOM_SIDE;
             @Comment("Declares the position of the config button.")
             public ConfigButtonPosition configButtonLocation = ConfigButtonPosition.LOWER;
             @Comment("Declares whether the craftable filter button is enabled.")

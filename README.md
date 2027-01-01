@@ -1,23 +1,31 @@
 # Drim's Recipes
 
-Drim's Recipes is a Minecraft 26.3 Fabric recipe viewer based on [Roughly Enough Items (REI)](https://github.com/shedaniel/RoughlyEnoughItems). It retains REI's inventory overlay, item list, recipe screens, search, favorites, and configuration system.
+An experimental Minecraft 26.3 Fabric recipe viewer maintained by itDrim, derived from [Roughly Enough Items (REI)](https://github.com/shedaniel/RoughlyEnoughItems/tree/26.3).
 
-## What's different
+## Features
 
-- Client-local recipe fallback is enabled by default (`ForceLocalRecipesMode.ALWAYS`) so the client can build recipe displays from locally available vanilla and installed-mod data packs even when a multiplayer server does not send the full recipe book.
-- Server-provided recipe displays can still be received and deduplicated against local entries.
-- Drim's Recipes uses its own Fabric mod id (`drimsrecipes`) and its own configuration folder (`config/drimsrecipes`).
+- REI's inventory overlay, search, favorites and configurable recipe screens.
+- Client-local recipe loading by default, including brewing recipes.
+- Local recipe tags are isolated from server tags. Local numeric recipe IDs are not used for server recipe transfer.
+- Dark theme, continuous scrolling, bottom-side search and a hidden item panel until searching by default (all configurable).
+- Ukrainian locale covering the English translation keys.
 
-## Limitations
+## Installation
 
-Local fallback can only display recipes available in the client's own data packs and registries. Server-only plugin recipes or custom server datapacks not present on the client cannot be reconstructed without server support or an exported recipe pack. Local display does not guarantee that the server will allow crafting or brewing.
+Minecraft 26.3, Java 25, Fabric Loader, Fabric API, Architectury API and Cloth Config. Remove the original REI before installing. The mod is intended for use on the client; server installation is not required for locally available recipes.
+
+## Limitations and testing
+
+Server-only plugin recipes or custom datapacks absent from the client cannot be reconstructed without server support. Local displays do not guarantee that a server permits crafting. One player reported successful connection to a previously problematic server, working recipes and no kicks while browsing /ah. Universal compatibility is not established. This is an alpha, not a stable release.
 
 ## Build
 
-Use Java 25 and run `gradlew.bat :fabric:build`. The Fabric jar is produced under `fabric/build/libs/`.
+Run `gradlew.bat :fabric:build` on Java 25 or use GitHub Actions. The installable Fabric jar is under `fabric/build/libs/`. No upstream Modrinth or CurseForge publication targets are configured for Fabric.
 
-## Attribution and license
+## Attribution and disclosures
 
-Drim's Recipes is a modified fork of Roughly Enough Items by shedaniel. The original MIT license and copyright notices are retained in source files and in `LICENSE`. Drim's Recipes changes are maintained in this fork by itDrim.
+Original REI code and assets: shedaniel and REI contributors (MIT). Tag isolation adapted from REI PR [#2125](https://github.com/shedaniel/RoughlyEnoughItems/pull/2125) by NineOfGaming, with attribution to JEI/mezz retained in the source. Original license and source notices are preserved.
 
-Original project: https://github.com/shedaniel/RoughlyEnoughItems
+Generative AI assisted with fork code changes, translations, documentation and testing guidance. This disclosure describes the fork, not the original REI project's development. This project is not affiliated with or endorsed by REI's original author.
+
+No new project icon has been created yet.
