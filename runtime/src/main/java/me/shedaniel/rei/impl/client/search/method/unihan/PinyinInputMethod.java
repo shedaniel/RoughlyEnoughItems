@@ -125,7 +125,7 @@ public class PinyinInputMethod extends UniHanInputMethod implements CharacterUnp
     }
     
     protected void write() {
-        Path path = Platform.getConfigFolder().resolve("roughlyenoughitems/pinyin.properties");
+        Path path = Platform.getConfigFolder().resolve("drimsrecipes/pinyin.properties");
         Properties properties = new Properties();
         for (IntList key : this.fuzzyMap.keySet()) {
             if (this.fuzzySet.contains(key)) {
