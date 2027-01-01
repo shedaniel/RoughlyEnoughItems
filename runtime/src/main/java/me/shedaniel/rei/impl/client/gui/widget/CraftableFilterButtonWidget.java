@@ -83,9 +83,17 @@ public class CraftableFilterButtonWidget {
                 })
                 .containsMousePredicate((button, point) -> button.getBounds().contains(point) && overlay.isNotInExclusionZones(point.x, point.y))
                 .tooltipLineSupplier(button -> Component.translatable(ConfigManager.getInstance().isCraftableOnlyEnabled() ? "text.rei.showing_craftable" : "text.rei.showing_all"));
-        ItemStack craftingTable = new ItemStack(Items.CRAFTING_TABLE);
-        Widget icon = Widgets.createDrawableWidget((graphics, mouseX, mouseY, delta) ->
-                graphics.renderItem(craftingTable, bounds.x + 2, bounds.y + 2));
+        // Overlay widgets can be constructed before item components have been bound.
+        // Only create the icon stack when a world is active, and keep it local to this widget.
+        ItemStack[] craftingTable = {null};
+        Widget icon = Widgets.createDrawableWidget((graphics, mouseX, mouseY, delta) -> {
+            Minecraft client = Minecraft.getInstance();
+            if (client.level == null || client.player == null) return;
+            if (craftingTable[0] == null) {
+                craftingTable[0] = new ItemStack(Items.CRAFTING_TABLE);
+            }
+            graphics.renderItem(craftingTable[0], bounds.x + 2, bounds.y + 2);
+        });
         return Widgets.concat(filterButton, icon);
     }
     
