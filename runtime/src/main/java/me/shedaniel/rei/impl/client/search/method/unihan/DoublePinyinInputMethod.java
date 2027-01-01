@@ -51,7 +51,7 @@ public class DoublePinyinInputMethod extends PinyinInputMethod {
     
     @Override
     protected void read() {
-        Path path = Platform.getConfigFolder().resolve("roughlyenoughitems/pinyin_double.properties");
+        Path path = Platform.getConfigFolder().resolve("drimsrecipes/pinyin_double.properties");
         this.converter = Converters.SOUGOU;
         if (Files.exists(path)) {
             try {
