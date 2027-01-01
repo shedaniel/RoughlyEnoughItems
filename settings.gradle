@@ -12,7 +12,7 @@ if (JavaVersion.current().ordinal() + 1 < 25) {
     throw new IllegalStateException("Please run gradle with Java 25+!")
 }
 
-rootProject.name = "RoughlyEnoughItems"
+rootProject.name = "DrimsRecipes"
 
 include "api"
 include "default-plugin"
