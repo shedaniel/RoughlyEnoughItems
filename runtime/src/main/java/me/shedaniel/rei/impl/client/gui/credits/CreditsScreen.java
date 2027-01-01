@@ -101,7 +101,7 @@ public class CreditsScreen extends me.shedaniel.rei.impl.client.gui.screen.REISc
             );
         }).collect(Collectors.toList());
         int i = width - 80 - 6;
-        for (String line : String.format("§lRoughly Enough Items (v%s)\n§7Originally a fork for Almost Enough Items.\n\n§lLanguage Translation\n%s\n\n§lLicense\n§7Roughly Enough Items is licensed under MIT.", Platform.getMod("roughlyenoughitems").getVersion(), "%translators%").split("\n"))
+        for (String line : String.format("§lDrim's Recipes (v%s)\n§7Originally a fork for Almost Enough Items.\n\n§lLanguage Translation\n%s\n\n§lLicense\n§7Drim's Recipes includes code from Roughly Enough Items and is licensed under MIT.", Platform.getMod("drimsrecipes").getVersion(), "%translators%").split("\n"))
             if (line.equalsIgnoreCase("%translators%")) {
                 if (exception[0] != null) {
                     entryListWidget.creditsAddEntry(new TextCreditsItem(Component.literal("Failed to get translators: " + exception[0].toString())));
