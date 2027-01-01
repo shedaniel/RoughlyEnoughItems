@@ -35,10 +35,10 @@ import java.util.stream.Collectors;
 
 public class CreditsScreenImpl {
     public static void fillTranslators(Exception[] exception, List<Pair<String, List<CreditsScreen.TranslatorEntry>>> translators) {
-        FabricLoader.getInstance().getModContainer("roughlyenoughitems").ifPresent(rei -> {
+        FabricLoader.getInstance().getModContainer("drimsrecipes").ifPresent(rei -> {
             try {
-                if (rei.getMetadata().containsCustomValue("rei:translators")) {
-                    CustomValue.CvObject jsonObject = rei.getMetadata().getCustomValue("rei:translators").getAsObject();
+                if (rei.getMetadata().containsCustomValue("drimsrecipes:translators")) {
+                    CustomValue.CvObject jsonObject = rei.getMetadata().getCustomValue("drimsrecipes:translators").getAsObject();
                     jsonObject.forEach(entry -> {
                         CustomValue value = entry.getValue();
                         List<CreditsScreen.TranslatorEntry> behind = value.getType() == CustomValue.CvType.ARRAY ? Lists.newArrayList(value.getAsArray().iterator()).stream()
