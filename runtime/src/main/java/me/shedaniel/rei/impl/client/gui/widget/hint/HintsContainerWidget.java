@@ -76,7 +76,7 @@ public class HintsContainerWidget extends DelegateWidget {
     }
     
     public void read() {
-        Path path = Platform.getConfigFolder().resolve("roughlyenoughitems/hints.json");
+        Path path = Platform.getConfigFolder().resolve("drimsrecipes/hints.json");
         this.config = new HintsConfig();
         String uuid = Minecraft.getInstance().getUser().getProfileId().toString();
         if (Files.exists(path)) {
