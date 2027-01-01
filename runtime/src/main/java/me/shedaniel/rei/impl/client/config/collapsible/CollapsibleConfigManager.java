@@ -74,7 +74,7 @@ public class CollapsibleConfigManager {
         this.saveConfig();
     }
     
-    @Config(name = "roughlyenoughitems/collapsible")
+    @Config(name = "drimsrecipes/collapsible")
     @Environment(EnvType.CLIENT)
     public static final class CollapsibleConfigObject implements ConfigData {
         public List<Identifier> disabledGroups = new ArrayList<>();
