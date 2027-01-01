@@ -256,5 +256,8 @@
     "java": ">=25",
     "fabric-api": "*",
     "architectury": ">=22.0.0"
+  },
+  "breaks": {
+    "roughlyenoughitems": "*"
   }
 }
