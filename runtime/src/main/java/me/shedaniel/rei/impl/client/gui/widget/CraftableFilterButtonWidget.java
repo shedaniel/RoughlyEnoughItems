@@ -53,6 +53,8 @@ import me.shedaniel.rei.impl.common.InternalLogger;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 
@@ -81,7 +83,10 @@ public class CraftableFilterButtonWidget {
                 })
                 .containsMousePredicate((button, point) -> button.getBounds().contains(point) && overlay.isNotInExclusionZones(point.x, point.y))
                 .tooltipLineSupplier(button -> Component.translatable(ConfigManager.getInstance().isCraftableOnlyEnabled() ? "text.rei.showing_craftable" : "text.rei.showing_all"));
-        return filterButton;
+        ItemStack craftingTable = new ItemStack(Items.CRAFTING_TABLE);
+        Widget icon = Widgets.createDrawableWidget((graphics, mouseX, mouseY, delta) ->
+                graphics.renderItem(craftingTable, bounds.x + 2, bounds.y + 2));
+        return Widgets.concat(filterButton, icon);
     }
     
     private static Collection<FavoriteMenuEntry> menuEntries(MenuAccess access) {
