@@ -29,6 +29,6 @@ import me.shedaniel.rei.api.client.config.ConfigManager;
 
 public class REIModMenuEntryPoint {
     public void onInitializeClient() {
-        ConfigurationScreenRegistry.register(Platform.getMod("roughlyenoughitems"), ConfigManager.getInstance()::getConfigScreen);
+        ConfigurationScreenRegistry.register(Platform.getMod("drimsrecipes"), ConfigManager.getInstance()::getConfigScreen);
     }
 }
