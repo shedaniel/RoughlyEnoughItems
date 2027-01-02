@@ -1,0 +1,40 @@
+name: Publish Drim's Recipes 0.1.0.42 alpha
+on:
+  push:
+    branches: [publish-v0.1.0.42-alpha]
+    paths:
+      - '.github/workflows/publish-v0.1.0.42-alpha.yml'
+permissions:
+  contents: write
+  actions: read
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Retrieve exact successful CI artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh run download 53179623273 --repo "$GITHUB_REPOSITORY" --name DrimsRecipes-26.3-Fabric --dir release-artifact
+          python3 - <<'PY'
+          import zipfile, json, pathlib
+          files = list(pathlib.Path('release-artifact').rglob('*.jar'))
+          assert len(files) == 1, files
+          jar = files[0]
+          assert jar.name == 'DrimsRecipes-0.1.0.42-alpha.jar', jar
+          with zipfile.ZipFile(jar) as z:
+              assert z.testzip() is None
+              m = json.loads(z.read('fabric.mod.json'))
+              assert m['id'] == 'drimsrecipes' and m['version'] == '0.1.0.42-alpha', m
+              assert any(n.endswith('/HybridRecipeSync.class') for n in z.namelist())
+              assert 'LICENSE' in z.namelist()
+          print('Verified:', jar)
+          PY
+      - name: Publish public prerelease
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh release create v0.1.0.42-alpha release-artifact/DrimsRecipes-0.1.0.42-alpha.jar --repo "$GITHUB_REPOSITORY" --target 32358f8f3223bccd13cd599c21d2892add23f535 --title "Drim's Recipes 0.1.0.42 Alpha — Minecraft 26.3" --notes-file .github/release-notes/v0.1.0.42-alpha.md --prerelease
